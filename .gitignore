@@ -1,0 +1,14 @@
+# окружение
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# эксперименты MLflow храним локально
+mlruns/
+mlflow.db
+
+# IDE
+.vscode/
+.idea/
