@@ -77,8 +77,8 @@ stages:
       size: 510
     - path: src/features/build_features.py
       hash: md5
-      md5: 2865e007d00fad8bf8d214748c6a5967
-      size: 1728
+      md5: f7c8c0be4068d748b0e6900b4764fa91
+      size: 1930
     - path: src/models/metrics.py
       hash: md5
       md5: c75a37af3ce316b88369864208d75145
@@ -235,3 +235,115 @@ stages:
       hash: md5
       md5: a685788f3e8d7c615147e86720d41592
       size: 72184
+  train_nn:
+    cmd: python -m src.models.nn
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 49bee40c4455a16fbfbab13a4a439586
+      size: 695523
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 0dd43abe7532e7357025fa4f877f6626
+      size: 2779860
+    - path: src/features/build_features.py
+      hash: md5
+      md5: f7c8c0be4068d748b0e6900b4764fa91
+      size: 1930
+    - path: src/models/metrics.py
+      hash: md5
+      md5: c75a37af3ce316b88369864208d75145
+      size: 1171
+    - path: src/models/nn.py
+      hash: md5
+      md5: f169331e2445aaaabc55e87fb3a53259
+      size: 10171
+    params:
+      params.yaml:
+        nn:
+          val_size: 0.15
+          random_state: 42
+          log_amounts: true
+          hidden:
+          - 128
+          - 64
+          dropout: 0.2
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 256
+          max_epochs: 100
+          patience: 10
+    outs:
+    - path: metrics_nn.json
+      hash: md5
+      md5: 20a0db63b3876dcb7c2f59e0d92d0f59
+      size: 247
+    - path: models/nn/history.csv
+      hash: md5
+      md5: 65de4b06d387d9f6a3f96010d11eced9
+      size: 1045
+    - path: models/nn/meta.json
+      hash: md5
+      md5: fce6603ec886d80446677120b0270a2a
+      size: 576
+    - path: models/nn/mlp.pt
+      hash: md5
+      md5: 473ebfb5c4dff0457120182fac810754
+      size: 57509
+    - path: models/nn/preprocessor.pkl
+      hash: md5
+      md5: 7839ca2bf77ccb1ee89cfcef509de1d9
+      size: 7180
+    - path: reports/figures/nn_training.png
+      hash: md5
+      md5: 6df3bab9b403bd4619746c16a8d61449
+      size: 44658
+  export_onnx:
+    cmd: python -m src.models.onnx_conversion && python -m 
+      src.models.validate_onnx
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 49bee40c4455a16fbfbab13a4a439586
+      size: 695523
+    - path: models/nn/meta.json
+      hash: md5
+      md5: fce6603ec886d80446677120b0270a2a
+      size: 576
+    - path: models/nn/mlp.pt
+      hash: md5
+      md5: 473ebfb5c4dff0457120182fac810754
+      size: 57509
+    - path: models/nn/preprocessor.pkl
+      hash: md5
+      md5: 7839ca2bf77ccb1ee89cfcef509de1d9
+      size: 7180
+    - path: src/models/onnx_conversion.py
+      hash: md5
+      md5: 824e2e94248be3f7dd38ab32cdcf4a90
+      size: 7208
+    - path: src/models/validate_onnx.py
+      hash: md5
+      md5: 68ed1333604ea2807acbfd55e9dcc437
+      size: 3684
+    outs:
+    - path: models/nn/model.onnx
+      hash: md5
+      md5: 837eea10fcc5574b435dfa5b38c9cd9f
+      size: 58037
+    - path: models/nn/model_int8.onnx
+      hash: md5
+      md5: 0405951c8538eaf716572e7a7d405628
+      size: 20220
+    - path: models/nn/pipeline.onnx
+      hash: md5
+      md5: dce6a63ddfe37cfddb7e8fa0436bbfcd
+      size: 78213
+    - path: models/nn/pipeline_int8.onnx
+      hash: md5
+      md5: 08041557233718a158b87f8ce050c1fd
+      size: 35220
+    - path: reports/onnx_validation.json
+      hash: md5
+      md5: 09b226d5de2a44f5407b0cffdaa8be98
+      size: 1382

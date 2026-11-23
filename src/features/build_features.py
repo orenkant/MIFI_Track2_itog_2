@@ -26,6 +26,11 @@ NUMERIC_FEATURES = BASE_NUMERIC_FEATURES + NEW_NUMERIC_FEATURES
 CATEGORICAL_FEATURES = BASE_CATEGORICAL_FEATURES + ["AGE_BIN"]
 
 
+def signed_log1p(x):
+    """Логарифм с сохранением знака: у BILL_AMT бывают отрицательные значения."""
+    return np.sign(x) * np.log1p(np.abs(x))
+
+
 def add_features(df):
     df = df.copy()
     pay_status = df[PAY_STATUS_COLS]

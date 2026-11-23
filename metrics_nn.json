@@ -1,0 +1,12 @@
+{
+  "model_name": "mlp",
+  "val_roc_auc": 0.7952,
+  "threshold": 0.3892,
+  "test_roc_auc": 0.7756,
+  "test_gini": 0.5511,
+  "test_pr_auc": 0.546,
+  "test_precision": 0.5514,
+  "test_recall": 0.4977,
+  "test_f1": 0.5232,
+  "test_accuracy": 0.7993
+}

@@ -1,0 +1,6 @@
+/preprocessor.pkl
+/mlp.pt
+/model.onnx
+/model_int8.onnx
+/pipeline.onnx
+/pipeline_int8.onnx

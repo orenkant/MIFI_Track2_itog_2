@@ -54,3 +54,46 @@ stages:
           cache: false
       - reports/figures/confusion_matrix.png:
           cache: false
+
+  train_nn:
+    cmd: python -m src.models.nn
+    deps:
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - src/features/build_features.py
+      - src/models/metrics.py
+      - src/models/nn.py
+    params:
+      - nn
+    outs:
+      - models/nn/preprocessor.pkl
+      - models/nn/mlp.pt
+      - models/nn/meta.json:
+          cache: false
+      - models/nn/history.csv:
+          cache: false
+    metrics:
+      - metrics_nn.json:
+          cache: false
+    plots:
+      - reports/figures/nn_training.png:
+          cache: false
+
+  # конвертация в ONNX, квантизация и проверка; при расхождении стадия падает
+  export_onnx:
+    cmd: python -m src.models.onnx_conversion && python -m src.models.validate_onnx
+    deps:
+      - data/processed/test.csv
+      - models/nn/preprocessor.pkl
+      - models/nn/mlp.pt
+      - models/nn/meta.json
+      - src/models/onnx_conversion.py
+      - src/models/validate_onnx.py
+    outs:
+      - models/nn/model.onnx
+      - models/nn/model_int8.onnx
+      - models/nn/pipeline.onnx
+      - models/nn/pipeline_int8.onnx
+    metrics:
+      - reports/onnx_validation.json:
+          cache: false
