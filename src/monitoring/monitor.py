@@ -67,10 +67,10 @@ def main():
     args = parser.parse_args()
 
     try:
-        health = requests.get(f"{args.api_url}/health", timeout=5).json()
+        health = requests.get(f"{args.api_url}/ready", timeout=5).json()
     except requests.ConnectionError:
         sys.exit(f"API недоступен по адресу {args.api_url}, запустите контейнер")
-    print(f"API: модель {health['model_name']}, порог {health['threshold']:.3f}")
+    print(f"API: модель {health['model_version']}, порог {health['threshold']:.3f}")
 
     reference = pd.read_csv(args.train)
     test = pd.read_csv(args.test)

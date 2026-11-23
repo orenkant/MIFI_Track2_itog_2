@@ -1,0 +1,30 @@
+# kind: образы загружаются в кластер через kind load, ключ только для разработки
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: credit-scoring-local
+
+resources:
+  - ../../base
+
+images:
+  - name: credit-scoring-api
+    newName: credit-scoring-api
+    newTag: dev
+  - name: credit-scoring-frontend
+    newName: credit-scoring-frontend
+    newTag: dev
+
+secretGenerator:
+  - name: api-secrets
+    literals:
+      - API_KEY=local-dev-key
+
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: credit-scoring-api
+    patch: |
+      - op: replace
+        path: /spec/maxReplicas
+        value: 3

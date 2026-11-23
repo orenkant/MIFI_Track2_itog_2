@@ -1,0 +1,68 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: credit-scoring-production
+
+resources:
+  - ../../base
+
+components:
+  - ../../components/gke
+
+images:
+  - name: credit-scoring-api
+    newName: us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring/api
+    newTag: set-by-ci
+  - name: credit-scoring-frontend
+    newName: us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring/frontend
+    newTag: set-by-ci
+
+secretGenerator:
+  - name: api-secrets
+    envs:
+      - secrets.env
+
+patches:
+  # Workload Identity: под API работает от сервисного аккаунта GCP из Terraform
+  - target:
+      kind: ServiceAccount
+      name: credit-scoring-api
+    patch: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: credit-scoring-api
+        annotations:
+          iam.gke.io/gcp-service-account: cs-prod-api@credit-scoring-mlops.iam.gserviceaccount.com
+  # в production больше запас: 3 пода минимум, при обновлении узлов живых не меньше 2
+  - target:
+      kind: Deployment
+      name: credit-scoring-api
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 3
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: credit-scoring-api
+    patch: |
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 10
+  - target:
+      kind: PodDisruptionBudget
+      name: credit-scoring-api
+    patch: |
+      - op: replace
+        path: /spec/minAvailable
+        value: 2
+  - target:
+      kind: Deployment
+      name: credit-scoring-frontend
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 2

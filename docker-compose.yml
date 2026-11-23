@@ -1,0 +1,34 @@
+# Локальный запуск API и frontend. Для dvc pull при сборке нужен ADC:
+# gcloud auth application-default login
+services:
+  api:
+    image: credit-scoring-api:dev
+    build:
+      context: .
+      dockerfile: deployment/docker/api.Dockerfile
+      secrets:
+        - gcp_credentials
+    ports:
+      - "8000:8000"
+    environment:
+      ORT_THREADS: "1"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    image: credit-scoring-frontend:dev
+    build:
+      context: .
+      dockerfile: deployment/docker/frontend.Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+secrets:
+  gcp_credentials:
+    file: ${GOOGLE_APPLICATION_CREDENTIALS:-${HOME}/.config/gcloud/application_default_credentials.json}

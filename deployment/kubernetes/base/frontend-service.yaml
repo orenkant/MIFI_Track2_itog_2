@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit-scoring-frontend
+  labels:
+    app: credit-scoring-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: credit-scoring-frontend
+  ports:
+    - name: http
+      port: 8501
+      targetPort: http

@@ -1,0 +1,9 @@
+# Локальный кластер для проверки манифестов: control-plane и два worker,
+# чтобы было видно распределение подов по узлам
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: credit-scoring
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker

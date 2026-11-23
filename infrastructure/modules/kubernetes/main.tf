@@ -69,6 +69,11 @@ resource "google_container_cluster" "this" {
     }
   }
 
+  # CRD Gateway API ставит GKE, сам Gateway реализует Istio (deployment/kubernetes/platform)
+  gateway_api_config {
+    channel = "CHANNEL_STANDARD"
+  }
+
   workload_identity_config {
     workload_pool = "${var.project_id}.svc.id.goog"
   }

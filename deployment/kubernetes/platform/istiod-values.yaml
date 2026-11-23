@@ -1,0 +1,16 @@
+# Istio нужен только как реализация Gateway API, sidecar не внедряются.
+# По умолчанию istiod просит 500m CPU и 2 ГБ памяти, для нас это много.
+pilot:
+  autoscaleEnabled: false
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+meshConfig:
+  # access-логи gateway в stdout, их подхватит Loki (этап 5)
+  accessLogFile: /dev/stdout
+  accessLogEncoding: JSON

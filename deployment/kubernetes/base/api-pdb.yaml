@@ -1,0 +1,10 @@
+# при обновлении узлов GKE хотя бы один под API остаётся живым
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: credit-scoring-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: credit-scoring-api

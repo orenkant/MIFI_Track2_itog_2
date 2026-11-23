@@ -1,38 +1,33 @@
 #!/usr/bin/env bash
-# Сборка Docker-образа с API и запуск контейнера локально
+# Сборка образов API и frontend и локальный запуск через docker compose
 set -euo pipefail
-
-IMAGE="credit-default-api"
-CONTAINER="credit-default-api"
-PORT="${PORT:-8000}"
 
 cd "$(dirname "$0")/.."
 
-if [[ ! -f models/model.pkl ]]; then
-    echo "Нет models/model.pkl: выполните 'dvc pull' или 'dvc repro'"
+ADC="${GOOGLE_APPLICATION_CREDENTIALS:-$HOME/.config/gcloud/application_default_credentials.json}"
+if [[ ! -f "$ADC" ]]; then
+    echo "Нет учётных данных GCP для dvc pull: gcloud auth application-default login"
     exit 1
 fi
 
-docker build -t "$IMAGE" .
-
-docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
-docker run -d --name "$CONTAINER" -p "$PORT:8000" "$IMAGE" >/dev/null
+docker compose build
+docker compose up -d
 
 echo "Жду запуска API..."
-for _ in $(seq 1 30); do
-    if curl -sf "http://localhost:$PORT/health" >/dev/null; then
-        echo "API запущен: http://localhost:$PORT/docs"
+for _ in $(seq 1 60); do
+    if curl -sf "http://localhost:8000/ready" >/dev/null; then
+        echo "API: http://localhost:8000/docs, frontend: http://localhost:8501"
         echo "Проверочный запрос к /predict:"
-        curl -s -X POST "http://localhost:$PORT/predict" \
+        curl -s -X POST "http://localhost:8000/predict" \
             -H "Content-Type: application/json" \
             -d @scripts/sample_request.json
         echo
-        echo "Остановить: docker rm -f $CONTAINER"
+        echo "Остановить: docker compose down"
         exit 0
     fi
     sleep 1
 done
 
-echo "API не ответил за 30 секунд, логи контейнера:"
-docker logs "$CONTAINER"
+echo "API не ответил, логи:"
+docker compose logs api
 exit 1

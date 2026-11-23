@@ -17,3 +17,6 @@ mlflow.db
 .terraform/
 *.tfplan
 crash.log
+
+# ключи для kustomize secretGenerator, CI создаёт их из GitHub Secrets
+deployment/kubernetes/overlays/*/secrets.env

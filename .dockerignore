@@ -1,9 +1,12 @@
+# в контекст сборки идёт только нужное: код, requirements, конфиг DVC
 .venv/
 .git/
-.dvc/
 .github/
 **/__pycache__/
 .pytest_cache/
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
 mlruns/
 mlflow.db
 data/
@@ -11,3 +14,12 @@ notebooks/
 reports/
 tests/
 scripts/
+docs/
+infrastructure/
+deployment/kubernetes/
+
+# бинарники моделей берутся из DVC, в контекст попадают только метаданные
+models/*
+!models/nn/
+models/nn/*
+!models/nn/meta.json

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: credit-scoring
+  labels:
+    # Pod Security Standards: запрещены привилегированные поды, root и т.д.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

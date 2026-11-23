@@ -1,0 +1,48 @@
+# Общий входной Gateway кластера. Реализация - Istio (без sidecar).
+# Маршруты принимаются только из namespace приложения.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+# донастройка Deployment, который Istio создаёт под Gateway: без seccompProfile
+# прокси не проходит профиль restricted
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: public-gateway-options
+  namespace: gateway
+data:
+  deployment: |
+    spec:
+      template:
+        spec:
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+  namespace: gateway
+spec:
+  gatewayClassName: istio
+  infrastructure:
+    parametersRef:
+      group: ""
+      kind: ConfigMap
+      name: public-gateway-options
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              app.kubernetes.io/part-of: credit-scoring

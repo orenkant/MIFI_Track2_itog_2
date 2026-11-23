@@ -1,4 +1,4 @@
 [core]
-    remote = localstorage
-['remote "localstorage"']
-    url = ../../dvc-storage
+    remote = gcs
+['remote "gcs"']
+    url = gs://credit-scoring-mlops-dvc/store

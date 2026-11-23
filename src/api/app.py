@@ -1,30 +1,46 @@
-"""REST API для PD-модели."""
+"""REST API для PD-модели. Инференс через onnxruntime, предобработка внутри графа."""
 
+import json
 import os
+import secrets
 from contextlib import asynccontextmanager
 
-import pandas as pd
-from fastapi import FastAPI, HTTPException
+import numpy as np
+import onnxruntime as ort
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.models.predict import load_model, predict
+from src.data.columns import FEATURE_COLS
 
 state = {}
 
 
+def load_session(model_path, threads):
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = threads
+    opts.inter_op_num_threads = 1
+    return ort.InferenceSession(model_path, opts, providers=["CPUExecutionProvider"])
+
+
 @asynccontextmanager
 async def lifespan(app):
-    # модель загружается один раз при старте, пути можно переопределить (для тестов)
-    model, meta = load_model(
-        os.getenv("MODEL_PATH", "models/model.pkl"),
-        os.getenv("META_PATH", "models/model_meta.json"),
-    )
-    state["model"], state["meta"] = model, meta
+    # пути и версия задаются через ConfigMap, по умолчанию - модель из DVC
+    model_path = os.getenv("MODEL_PATH", "models/nn/pipeline.onnx")
+    with open(os.getenv("META_PATH", "models/nn/meta.json")) as f:
+        meta = json.load(f)
+    session = load_session(model_path, int(os.getenv("ORT_THREADS", "1")))
+
+    state["session"] = session
+    state["input_name"] = session.get_inputs()[0].name
+    state["threshold"] = float(os.getenv("THRESHOLD", meta["threshold"]))
+    state["model_name"] = meta["model_name"]
+    state["model_version"] = os.getenv("MODEL_VERSION", meta["model_name"])
+    state["api_key"] = os.getenv("API_KEY", "")
     yield
     state.clear()
 
 
-app = FastAPI(title="Credit Default Prediction API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Credit Default Prediction API", version="2.0.0", lifespan=lifespan)
 
 
 class ClientData(BaseModel):
@@ -89,14 +105,32 @@ class ClientData(BaseModel):
 class Prediction(BaseModel):
     default_prediction: int
     default_probability: float
+    model_version: str
+
+    model_config = ConfigDict(protected_namespaces=())
+
+
+def check_api_key(x_api_key: str = Header(default="")):
+    """Ключ из Secret; если API_KEY не задан (локально, тесты), проверки нет."""
+    expected = state.get("api_key", "")
+    if expected and not secrets.compare_digest(x_api_key, expected):
+        raise HTTPException(status_code=401, detail="Неверный X-API-Key")
 
 
 def run_model(clients):
-    df = pd.DataFrame([c.model_dump() for c in clients])
-    classes, proba = predict(state["model"], df, state["meta"]["threshold"])
+    # порядок колонок как при обучении, без pandas
+    X = np.array(
+        [[getattr(c, col) for col in FEATURE_COLS] for c in clients], dtype=np.float32
+    )
+    proba = state["session"].run(None, {state["input_name"]: X})[0]
+    version = state["model_version"]
     return [
-        Prediction(default_prediction=int(c), default_probability=float(p))
-        for c, p in zip(classes, proba)
+        Prediction(
+            default_prediction=int(p >= state["threshold"]),
+            default_probability=float(p),
+            model_version=version,
+        )
+        for p in proba
     ]
 
 
@@ -107,21 +141,36 @@ def root():
 
 @app.get("/health")
 def health():
-    meta = state["meta"]
+    """Liveness: процесс жив."""
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready():
+    """Readiness: модель загружена и отвечает."""
+    if "session" not in state:
+        raise HTTPException(status_code=503, detail="Модель не загружена")
     return {
-        "status": "ok",
-        "model_name": meta["model_name"],
-        "threshold": meta["threshold"],
+        "status": "ready",
+        "model_name": state["model_name"],
+        "model_version": state["model_version"],
+        "threshold": state["threshold"],
     }
 
 
-@app.post("/predict", response_model=Prediction)
+@app.post("/predict", response_model=Prediction, dependencies=[Depends(check_api_key)])
 def predict_one(client: ClientData):
     return run_model([client])[0]
 
 
-@app.post("/predict_batch", response_model=list[Prediction])
+@app.post(
+    "/predict_batch",
+    response_model=list[Prediction],
+    dependencies=[Depends(check_api_key)],
+)
 def predict_batch(clients: list[ClientData]):
     if not clients:
         raise HTTPException(status_code=422, detail="Пустой список клиентов")
+    if len(clients) > 1000:
+        raise HTTPException(status_code=413, detail="Не больше 1000 клиентов за запрос")
     return run_model(clients)

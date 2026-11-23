@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: credit-scoring-staging
+
+resources:
+  - ../../base
+
+components:
+  - ../../components/gke
+
+# тег ставит CI: kustomize edit set image ...:<sha коммита>
+images:
+  - name: credit-scoring-api
+    newName: us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring/api
+    newTag: set-by-ci
+  - name: credit-scoring-frontend
+    newName: us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring/frontend
+    newTag: set-by-ci
+
+# secrets.env в git не хранится, CI пишет его из GitHub Secrets перед деплоем
+secretGenerator:
+  - name: api-secrets
+    envs:
+      - secrets.env
+
+patches:
+  # Workload Identity: под API работает от сервисного аккаунта GCP из Terraform
+  - target:
+      kind: ServiceAccount
+      name: credit-scoring-api
+    patch: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: credit-scoring-api
+        annotations:
+          iam.gke.io/gcp-service-account: cs-staging-api@credit-scoring-mlops.iam.gserviceaccount.com

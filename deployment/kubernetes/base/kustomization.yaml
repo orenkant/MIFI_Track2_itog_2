@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# namespace, образы, реплики и Secret задаются в overlays
+resources:
+  - namespace.yaml
+  - serviceaccounts.yaml
+  - api-deployment.yaml
+  - api-service.yaml
+  - api-hpa.yaml
+  - api-pdb.yaml
+  - frontend-deployment.yaml
+  - frontend-service.yaml
+  - httproute.yaml
+  - networkpolicy.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: credit-scoring
+    includeSelectors: false
+
+# при изменении конфига меняется хеш в имени, и Deployment перекатывается сам
+configMapGenerator:
+  - name: api-config
+    literals:
+      - MODEL_VERSION=mlp-v1
+      - ORT_THREADS=1
+  - name: frontend-config
+    literals:
+      - API_URL=http://credit-scoring-api:8000

@@ -1,30 +1,43 @@
 import json
 
-import joblib
+import pandas as pd
 import pytest
+import torch
 from fastapi.testclient import TestClient
 
 from src.api.app import ClientData, app
-from src.data.columns import FEATURE_COLS, TARGET
+from src.data.columns import FEATURE_COLS
 from src.data.make_dataset import clean_data
-from src.models.pipeline import create_classifier, create_pipeline
+from src.models.nn import CreditMLP, create_nn_preprocessor
+from src.models.onnx_conversion import PipelineModel, export_onnx
+from tests.conftest import SAMPLE_PATH
 
 EXAMPLE = ClientData.model_config["json_schema_extra"]["example"]
 THRESHOLD = 0.3
 
 
-@pytest.fixture
-def client(raw_sample, tmp_path, monkeypatch):
-    # настоящая модель лежит в DVC, для тестов обучаю маленькую на выборке
-    df = clean_data(raw_sample)
-    model = create_pipeline(create_classifier("logreg"))
-    model.fit(df[FEATURE_COLS], df[TARGET])
-    model_path, meta_path = tmp_path / "model.pkl", tmp_path / "meta.json"
-    joblib.dump(model, model_path)
-    meta_path.write_text(json.dumps({"model_name": "test", "threshold": THRESHOLD}))
+@pytest.fixture(scope="module")
+def model_files(tmp_path_factory):
+    # настоящая модель лежит в DVC, для тестов собираю pipeline.onnx на выборке
+    df = clean_data(pd.read_csv(SAMPLE_PATH))
+    pre = create_nn_preprocessor().fit(df[FEATURE_COLS])
+    n_features = pre.transform(df[FEATURE_COLS].head(1)).shape[1]
+    torch.manual_seed(0)
+    model = CreditMLP(n_features, hidden=(8,))
 
+    tmp = tmp_path_factory.mktemp("model")
+    model_path, meta_path = tmp / "pipeline.onnx", tmp / "meta.json"
+    export_onnx(PipelineModel(pre, model), len(FEATURE_COLS), model_path)
+    meta_path.write_text(json.dumps({"model_name": "test", "threshold": THRESHOLD}))
+    return model_path, meta_path
+
+
+@pytest.fixture
+def client(model_files, monkeypatch):
+    model_path, meta_path = model_files
     monkeypatch.setenv("MODEL_PATH", str(model_path))
     monkeypatch.setenv("META_PATH", str(meta_path))
+    monkeypatch.setenv("MODEL_VERSION", "test-v1")
     with TestClient(app) as c:
         yield c
 
@@ -34,9 +47,14 @@ def test_root(client):
 
 
 def test_health(client):
-    body = client.get("/health").json()
-    assert body["status"] == "ok"
+    assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_ready(client):
+    body = client.get("/ready").json()
+    assert body["status"] == "ready"
     assert body["threshold"] == THRESHOLD
+    assert body["model_version"] == "test-v1"
 
 
 def test_predict(client):
@@ -46,6 +64,7 @@ def test_predict(client):
     assert 0 <= body["default_probability"] <= 1
     # класс должен соответствовать порогу из meta
     assert body["default_prediction"] == int(body["default_probability"] >= THRESHOLD)
+    assert body["model_version"] == "test-v1"
 
 
 def test_predict_batch(client, raw_sample):
@@ -72,5 +91,32 @@ def test_predict_rejects_extra_field(client):
     assert client.post("/predict", json={**EXAMPLE, "ID": 1}).status_code == 422
 
 
+def test_predict_batch_matches_single(client):
+    single = client.post("/predict", json=EXAMPLE).json()
+    batch = client.post("/predict_batch", json=[EXAMPLE, EXAMPLE]).json()
+    assert batch[0]["default_probability"] == pytest.approx(
+        single["default_probability"]
+    )
+
+
+def test_predict_batch_rejects_too_many(client):
+    assert client.post("/predict_batch", json=[EXAMPLE] * 1001).status_code == 413
+
+
 def test_predict_batch_rejects_empty_list(client):
     assert client.post("/predict_batch", json=[]).status_code == 422
+
+
+def test_api_key_required_when_set(model_files, monkeypatch):
+    model_path, meta_path = model_files
+    monkeypatch.setenv("MODEL_PATH", str(model_path))
+    monkeypatch.setenv("META_PATH", str(meta_path))
+    monkeypatch.setenv("API_KEY", "secret-key")
+    with TestClient(app) as c:
+        assert c.post("/predict", json=EXAMPLE).status_code == 401
+        bad = {"X-API-Key": "wrong"}
+        assert c.post("/predict", json=EXAMPLE, headers=bad).status_code == 401
+        ok = {"X-API-Key": "secret-key"}
+        assert c.post("/predict", json=EXAMPLE, headers=ok).status_code == 200
+        # пробы Kubernetes ключ не требуют
+        assert c.get("/ready").status_code == 200

@@ -52,27 +52,27 @@ Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
 	Calling File: /environments/shared/main.tf:11-19
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-117
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-7
 Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-4
 Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-3
 Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-10
 Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-117
@@ -87,56 +87,6 @@ Check: CKV_GCP_112: "Ensure KMS policy should not allow public access"
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-112
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-7
-Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-4
-Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-3
-Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-10
-Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-117
-Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-7
-Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-4
-Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-3
-Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-10
-Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-117
-Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
 	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
@@ -162,6 +112,31 @@ Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-117
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-7
+Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-4
+Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-3
+Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-10
+Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-117
+Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
 	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.viewer"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
@@ -183,122 +158,147 @@ Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts u
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-10
 Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
 	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.viewer"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-117
+Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-7
+Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-4
+Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-3
+Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-gcp-iam-10
+Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-iam-policies/bc-google-cloud-117
 Check: CKV_GCP_64: "Ensure clusters are created with Private Nodes"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-clusters-are-created-with-private-nodes
 Check: CKV_GCP_23: "Ensure Kubernetes Cluster is created with Alias IP ranges enabled"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-15
 Check: CKV_GCP_7: "Ensure Legacy Authorization is set to Disabled on Kubernetes Engine Clusters"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-2
 Check: CKV_GCP_20: "Ensure master authorized networks is set to enabled in GKE clusters"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-12
 Check: CKV_GCP_25: "Ensure Kubernetes Cluster is created with Private cluster enabled"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-6
 Check: CKV_GCP_1: "Ensure Stackdriver Logging is set to Enabled on Kubernetes Engine Clusters"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-1
 Check: CKV_GCP_18: "Ensure GKE Control Plane is not public"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-10
 Check: CKV_GCP_8: "Ensure Stackdriver Monitoring is set to Enabled on Kubernetes Engine Clusters"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-3
 Check: CKV_GCP_70: "Ensure the GKE Release Channel is set"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-the-gke-release-channel-is-set
 Check: CKV_GCP_21: "Ensure Kubernetes Clusters are configured with Labels"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-13
 Check: CKV_GCP_13: "Ensure client certificate authentication to Kubernetes Engine Clusters is disabled"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-8
 Check: CKV_GCP_123: "GKE Don't Use NodePools in the Cluster configuration"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-google-cloud-123
 Check: CKV_GCP_71: "Ensure Shielded GKE Nodes are Enabled"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-shielded-gke-nodes-are-enabled
 Check: CKV_GCP_69: "Ensure the GKE Metadata Server is Enabled"
 	PASSED for resource: module.kubernetes.google_container_node_pool.cpu
-	File: /modules/kubernetes/main.tf:139-190
+	File: /modules/kubernetes/main.tf:144-195
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-the-gke-metadata-server-is-enabled
 Check: CKV_GCP_9: "Ensure 'Automatic node repair' is enabled for Kubernetes Clusters"
 	PASSED for resource: module.kubernetes.google_container_node_pool.cpu
-	File: /modules/kubernetes/main.tf:139-190
+	File: /modules/kubernetes/main.tf:144-195
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-4
 Check: CKV_GCP_68: "Ensure Secure Boot for Shielded GKE Nodes is Enabled"
 	PASSED for resource: module.kubernetes.google_container_node_pool.cpu
-	File: /modules/kubernetes/main.tf:139-190
+	File: /modules/kubernetes/main.tf:144-195
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-secure-boot-for-shielded-gke-nodes-is-enabled
 Check: CKV_GCP_72: "Ensure Integrity Monitoring for Shielded GKE Nodes is Enabled"
 	PASSED for resource: module.kubernetes.google_container_node_pool.cpu
-	File: /modules/kubernetes/main.tf:139-190
+	File: /modules/kubernetes/main.tf:144-195
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-integrity-monitoring-for-shielded-gke-nodes-is-enabled
 Check: CKV_GCP_10: "Ensure 'Automatic node upgrade' is enabled for Kubernetes Clusters"
 	PASSED for resource: module.kubernetes.google_container_node_pool.cpu
-	File: /modules/kubernetes/main.tf:139-190
+	File: /modules/kubernetes/main.tf:144-195
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-5
 Check: CKV_GCP_69: "Ensure the GKE Metadata Server is Enabled"
 	PASSED for resource: module.kubernetes.google_container_node_pool.gpu[0]
-	File: /modules/kubernetes/main.tf:193-249
+	File: /modules/kubernetes/main.tf:198-254
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-the-gke-metadata-server-is-enabled
 Check: CKV_GCP_9: "Ensure 'Automatic node repair' is enabled for Kubernetes Clusters"
 	PASSED for resource: module.kubernetes.google_container_node_pool.gpu[0]
-	File: /modules/kubernetes/main.tf:193-249
+	File: /modules/kubernetes/main.tf:198-254
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-4
 Check: CKV_GCP_68: "Ensure Secure Boot for Shielded GKE Nodes is Enabled"
 	PASSED for resource: module.kubernetes.google_container_node_pool.gpu[0]
-	File: /modules/kubernetes/main.tf:193-249
+	File: /modules/kubernetes/main.tf:198-254
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-secure-boot-for-shielded-gke-nodes-is-enabled
 Check: CKV_GCP_72: "Ensure Integrity Monitoring for Shielded GKE Nodes is Enabled"
 	PASSED for resource: module.kubernetes.google_container_node_pool.gpu[0]
-	File: /modules/kubernetes/main.tf:193-249
+	File: /modules/kubernetes/main.tf:198-254
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-integrity-monitoring-for-shielded-gke-nodes-is-enabled
 Check: CKV_GCP_10: "Ensure 'Automatic node upgrade' is enabled for Kubernetes Clusters"
 	PASSED for resource: module.kubernetes.google_container_node_pool.gpu[0]
-	File: /modules/kubernetes/main.tf:193-249
+	File: /modules/kubernetes/main.tf:198-254
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-5
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
@@ -551,7 +551,7 @@ Check: CKV2_GCP_18: "Ensure GCP network defines a firewall and does not use the 
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-networking-policies/bc-gcp-2-18
 Check: CKV2_GCP_19: "Ensure GCP Kubernetes engine clusters have 'alpha cluster' feature disabled"
 	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-2-19
 Check: CKV_GCP_125: "Ensure GCP GitHub Actions OIDC trust policy is configured securely"
 	SKIPPED for resource: module.ci.google_iam_workload_identity_pool_provider.github
@@ -574,61 +574,61 @@ Check: CKV_GCP_82: "Ensure KMS keys are protected from deletion"
 Check: CKV_GCP_69: "Ensure the GKE Metadata Server is Enabled"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: дефолтного пула нет, GKE_METADATA задан в node_config каждого node pool
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/production/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-the-gke-metadata-server-is-enabled
 Check: CKV_GCP_12: "Ensure Network Policy is enabled on Kubernetes Engine Clusters"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: NetworkPolicy обеспечивает Dataplane V2, блок network_policy с ним несовместим
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/production/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-7
 Check: CKV_GCP_66: "Ensure use of Binary Authorization"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: Binary Authorization без подписи образов даёт только политику allow-all; образы проверяет Trivy в CI
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/production/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-use-of-binary-authorization
 Check: CKV_GCP_61: "Enable VPC Flow Logs and Intranode Visibility"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: intranode visibility заметно увеличивает объём flow logs, для учебного проекта не включаю
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/production/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/enable-vpc-flow-logs-and-intranode-visibility
 Check: CKV_GCP_65: "Manage Kubernetes RBAC users with Google Groups for GKE"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: Google Groups for RBAC требует Google Workspace, у меня личный аккаунт
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/production/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/manage-kubernetes-rbac-users-with-google-groups-for-gke
 Check: CKV_GCP_69: "Ensure the GKE Metadata Server is Enabled"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: дефолтного пула нет, GKE_METADATA задан в node_config каждого node pool
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-the-gke-metadata-server-is-enabled
 Check: CKV_GCP_12: "Ensure Network Policy is enabled on Kubernetes Engine Clusters"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: NetworkPolicy обеспечивает Dataplane V2, блок network_policy с ним несовместим
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/bc-gcp-kubernetes-7
 Check: CKV_GCP_66: "Ensure use of Binary Authorization"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: Binary Authorization без подписи образов даёт только политику allow-all; образы проверяет Trivy в CI
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/ensure-use-of-binary-authorization
 Check: CKV_GCP_61: "Enable VPC Flow Logs and Intranode Visibility"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: intranode visibility заметно увеличивает объём flow logs, для учебного проекта не включаю
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/enable-vpc-flow-logs-and-intranode-visibility
 Check: CKV_GCP_65: "Manage Kubernetes RBAC users with Google Groups for GKE"
 	SKIPPED for resource: module.kubernetes.google_container_cluster.this
 	Suppress comment: Google Groups for RBAC требует Google Workspace, у меня личный аккаунт
-	File: /modules/kubernetes/main.tf:15-131
+	File: /modules/kubernetes/main.tf:15-136
 	Calling File: /environments/staging/main.tf:19-41
 	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/google-cloud-policies/google-cloud-kubernetes-policies/manage-kubernetes-rbac-users-with-google-groups-for-gke
 Check: CKV_GCP_62: "Bucket should log access"
