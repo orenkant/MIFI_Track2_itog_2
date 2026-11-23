@@ -1,0 +1,1086 @@
+module.kubernetes.data.google_project.this: Reading...
+module.monitoring.data.google_project.this: Reading...
+module.monitoring.data.google_project.this: Read complete after 4s [id=projects/credit-scoring-mlops]
+module.kubernetes.data.google_project.this: Read complete after 4s [id=projects/credit-scoring-mlops]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.kubernetes.google_container_cluster.this will be created
+  + resource "google_container_cluster" "this" {
+      + autopilot_privileged_admission           = (known after apply)
+      + cluster_ipv4_cidr                        = (known after apply)
+      + datapath_provider                        = "ADVANCED_DATAPATH"
+      + default_max_pods_per_node                = (known after apply)
+      + deletion_policy                          = "DELETE"
+      + deletion_protection                      = false
+      + disable_l4_lb_firewall_reconciliation    = false
+      + effective_labels                         = {
+          + "component"                  = "gke"
+          + "environment"                = "staging"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + emulated_version                         = (known after apply)
+      + enable_cilium_clusterwide_network_policy = false
+      + enable_fqdn_network_policy               = false
+      + enable_intranode_visibility              = (known after apply)
+      + enable_kubernetes_alpha                  = false
+      + enable_l4_ilb_subsetting                 = (known after apply)
+      + enable_legacy_abac                       = false
+      + enable_multi_networking                  = false
+      + enable_shielded_nodes                    = true
+      + endpoint                                 = (known after apply)
+      + id                                       = (known after apply)
+      + initial_node_count                       = 0
+      + label_fingerprint                        = (known after apply)
+      + location                                 = "us-central1-a"
+      + logging_service                          = (known after apply)
+      + master_version                           = (known after apply)
+      + monitoring_service                       = (known after apply)
+      + name                                     = "cs-staging-gke"
+      + network                                  = (known after apply)
+      + networking_mode                          = "VPC_NATIVE"
+      + node_locations                           = (known after apply)
+      + node_version                             = (known after apply)
+      + operation                                = (known after apply)
+      + private_ipv6_google_access               = (known after apply)
+      + project                                  = "credit-scoring-mlops"
+      + resource_labels                          = {
+          + "component" = "gke"
+        }
+      + self_link                                = (known after apply)
+      + services_ipv4_cidr                       = (known after apply)
+      + subnetwork                               = (known after apply)
+      + terraform_labels                         = {
+          + "component"                  = "gke"
+          + "environment"                = "staging"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + tpu_ipv4_cidr_block                      = (known after apply)
+
+      + addons_config {
+          + agent_sandbox_config (known after apply)
+          + cloudrun_config (known after apply)
+          + config_connector_config (known after apply)
+          + dns_cache_config (known after apply)
+          + gce_persistent_disk_csi_driver_config {
+              + enabled = true
+            }
+          + gcp_filestore_csi_driver_config (known after apply)
+          + gcs_fuse_csi_driver_config (known after apply)
+          + gke_backup_agent_config (known after apply)
+          + high_scale_checkpointing_config (known after apply)
+          + horizontal_pod_autoscaling {
+              + disabled = false
+            }
+          + http_load_balancing {
+              + disabled = false
+            }
+          + lustre_csi_driver_config (known after apply)
+          + network_policy_config (known after apply)
+          + node_readiness_config (known after apply)
+          + parallelstore_csi_driver_config (known after apply)
+          + pod_snapshot_config (known after apply)
+          + ray_operator_config (known after apply)
+          + slice_controller_config (known after apply)
+          + slurm_operator_config (known after apply)
+          + stateful_ha_config (known after apply)
+        }
+
+      + anonymous_authentication_config (known after apply)
+
+      + authenticator_groups_config (known after apply)
+
+      + autopilot_cluster_policy_config (known after apply)
+
+      + cluster_autoscaling {
+          + auto_provisioning_locations = (known after apply)
+          + autoscaling_profile         = "OPTIMIZE_UTILIZATION"
+          + enabled                     = (known after apply)
+
+          + auto_provisioning_defaults (known after apply)
+
+          + resource_limits (known after apply)
+        }
+
+      + confidential_nodes (known after apply)
+
+      + control_plane_endpoints_config {
+          + dns_endpoint_config {
+              + allow_external_traffic = true
+              + endpoint               = (known after apply)
+            }
+          + ip_endpoints_config {
+              + enabled = true
+            }
+        }
+
+      + cost_management_config (known after apply)
+
+      + database_encryption {
+          + key_name = (known after apply)
+          + state    = "ENCRYPTED"
+        }
+
+      + default_snat_status (known after apply)
+
+      + enterprise_config (known after apply)
+
+      + gateway_api_config (known after apply)
+
+      + gke_auto_upgrade_config (known after apply)
+
+      + identity_service_config (known after apply)
+
+      + ip_allocation_policy {
+          + cluster_ipv4_cidr_block       = (known after apply)
+          + cluster_secondary_range_name  = "pods"
+          + services_ipv4_cidr_block      = (known after apply)
+          + services_secondary_range_name = "services"
+          + stack_type                    = "IPV4"
+
+          + auto_ipam_config (known after apply)
+
+          + network_tier_config (known after apply)
+
+          + pod_cidr_overprovision_config (known after apply)
+        }
+
+      + logging_config {
+          + enable_components = [
+              + "SYSTEM_COMPONENTS",
+              + "WORKLOADS",
+            ]
+        }
+
+      + maintenance_policy {
+          + daily_maintenance_window {
+              + duration   = (known after apply)
+              + start_time = "02:00"
+            }
+        }
+
+      + managed_opentelemetry_config (known after apply)
+
+      + master_auth {
+          + client_certificate     = (known after apply)
+          + client_key             = (sensitive value)
+          + cluster_ca_certificate = (known after apply)
+
+          + client_certificate_config {
+              + issue_client_certificate = false
+            }
+        }
+
+      + master_authorized_networks_config {
+          + gcp_public_cidrs_access_enabled      = false
+          + private_endpoint_enforcement_enabled = (known after apply)
+        }
+
+      + mesh_certificates (known after apply)
+
+      + monitoring_config {
+          + enable_components = [
+              + "SYSTEM_COMPONENTS",
+            ]
+
+          + advanced_datapath_observability_config (known after apply)
+
+          + managed_prometheus {
+              + enabled = false
+
+              + auto_monitoring_config (known after apply)
+            }
+        }
+
+      + node_config (known after apply)
+
+      + node_creation_config (known after apply)
+
+      + node_pool (known after apply)
+
+      + node_pool_auto_config (known after apply)
+
+      + node_pool_defaults (known after apply)
+
+      + notification_config (known after apply)
+
+      + pod_autoscaling (known after apply)
+
+      + private_cluster_config {
+          + enable_private_nodes   = true
+          + master_ipv4_cidr_block = (known after apply)
+          + peering_name           = (known after apply)
+          + private_endpoint       = (known after apply)
+          + public_endpoint        = (known after apply)
+
+          + master_global_access_config (known after apply)
+        }
+
+      + rbac_binding_config (known after apply)
+
+      + release_channel {
+          + channel = "REGULAR"
+        }
+
+      + schedule_upgrade_config (known after apply)
+
+      + security_posture_config (known after apply)
+
+      + service_external_ips_config (known after apply)
+
+      + vertical_pod_autoscaling (known after apply)
+
+      + workload_identity_config {
+          + workload_pool = "credit-scoring-mlops.svc.id.goog"
+        }
+    }
+
+  # module.kubernetes.google_container_node_pool.cpu will be created
+  + resource "google_container_node_pool" "cpu" {
+      + cluster                     = "cs-staging-gke"
+      + deletion_policy             = "DELETE"
+      + id                          = (known after apply)
+      + initial_node_count          = 1
+      + instance_group_urls         = (known after apply)
+      + location                    = "us-central1-a"
+      + managed_instance_group_urls = (known after apply)
+      + max_pods_per_node           = (known after apply)
+      + name                        = "cpu"
+      + name_prefix                 = (known after apply)
+      + node_count                  = (known after apply)
+      + node_locations              = (known after apply)
+      + operation                   = (known after apply)
+      + project                     = "credit-scoring-mlops"
+      + version                     = (known after apply)
+
+      + autoscaling {
+          + location_policy = (known after apply)
+          + max_node_count  = 3
+          + min_node_count  = 1
+        }
+
+      + management {
+          + auto_repair  = true
+          + auto_upgrade = true
+        }
+
+      + network_config (known after apply)
+
+      + node_config {
+          + disk_size_gb       = 50
+          + disk_type          = "pd-balanced"
+          + effective_taints   = (known after apply)
+          + gpudirect_strategy = (known after apply)
+          + image_type         = "COS_CONTAINERD"
+          + labels             = {
+              + "pool" = "cpu"
+            }
+          + local_ssd_count    = (known after apply)
+          + logging_variant    = (known after apply)
+          + machine_type       = "e2-standard-4"
+          + metadata           = {
+              + "disable-legacy-endpoints" = "true"
+            }
+          + min_cpu_platform   = (known after apply)
+          + oauth_scopes       = [
+              + "https://www.googleapis.com/auth/cloud-platform",
+            ]
+          + preemptible        = false
+          + service_account    = "cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+          + spot               = true
+          + tags               = [
+              + "cs-staging-node",
+            ]
+
+          + boot_disk (known after apply)
+
+          + confidential_nodes (known after apply)
+
+          + containerd_config (known after apply)
+
+          + gcfs_config (known after apply)
+
+          + guest_accelerator (known after apply)
+
+          + kubelet_config (known after apply)
+
+          + linux_node_config (known after apply)
+
+          + node_image_config (known after apply)
+
+          + shielded_instance_config {
+              + enable_integrity_monitoring = true
+              + enable_secure_boot          = true
+            }
+
+          + windows_node_config (known after apply)
+
+          + workload_metadata_config {
+              + mode = "GKE_METADATA"
+            }
+        }
+
+      + node_drain_config (known after apply)
+
+      + upgrade_settings {
+          + max_surge       = 1
+          + max_unavailable = 0
+          + strategy        = "SURGE"
+
+          + blue_green_settings (known after apply)
+        }
+    }
+
+  # module.kubernetes.google_container_node_pool.gpu[0] will be created
+  + resource "google_container_node_pool" "gpu" {
+      + cluster                     = "cs-staging-gke"
+      + deletion_policy             = "DELETE"
+      + id                          = (known after apply)
+      + initial_node_count          = 0
+      + instance_group_urls         = (known after apply)
+      + location                    = "us-central1-a"
+      + managed_instance_group_urls = (known after apply)
+      + max_pods_per_node           = (known after apply)
+      + name                        = "gpu-t4"
+      + name_prefix                 = (known after apply)
+      + node_count                  = (known after apply)
+      + node_locations              = (known after apply)
+      + operation                   = (known after apply)
+      + project                     = "credit-scoring-mlops"
+      + version                     = (known after apply)
+
+      + autoscaling {
+          + location_policy = (known after apply)
+          + max_node_count  = 1
+          + min_node_count  = 0
+        }
+
+      + management {
+          + auto_repair  = true
+          + auto_upgrade = true
+        }
+
+      + network_config (known after apply)
+
+      + node_config {
+          + disk_size_gb       = 50
+          + disk_type          = "pd-balanced"
+          + effective_taints   = (known after apply)
+          + gpudirect_strategy = (known after apply)
+          + image_type         = "COS_CONTAINERD"
+          + labels             = {
+              + "pool" = "gpu"
+            }
+          + local_ssd_count    = (known after apply)
+          + logging_variant    = (known after apply)
+          + machine_type       = "n1-standard-4"
+          + metadata           = {
+              + "disable-legacy-endpoints" = "true"
+            }
+          + min_cpu_platform   = (known after apply)
+          + oauth_scopes       = [
+              + "https://www.googleapis.com/auth/cloud-platform",
+            ]
+          + preemptible        = false
+          + service_account    = "cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+          + spot               = true
+          + tags               = [
+              + "cs-staging-node",
+            ]
+
+          + boot_disk (known after apply)
+
+          + confidential_nodes (known after apply)
+
+          + containerd_config (known after apply)
+
+          + gcfs_config (known after apply)
+
+          + guest_accelerator {
+              + count = 1
+              + type  = "nvidia-tesla-t4"
+
+              + gpu_driver_installation_config {
+                  + gpu_driver_version = "DEFAULT"
+                }
+            }
+
+          + kubelet_config (known after apply)
+
+          + linux_node_config (known after apply)
+
+          + node_image_config (known after apply)
+
+          + shielded_instance_config {
+              + enable_integrity_monitoring = true
+              + enable_secure_boot          = true
+            }
+
+          + windows_node_config (known after apply)
+
+          + workload_metadata_config {
+              + mode = "GKE_METADATA"
+            }
+        }
+
+      + node_drain_config (known after apply)
+
+      + upgrade_settings (known after apply)
+    }
+
+  # module.kubernetes.google_kms_crypto_key.secrets will be created
+  + resource "google_kms_crypto_key" "secrets" {
+      + crypto_key_backend         = (known after apply)
+      + deletion_policy            = "DELETE"
+      + destroy_scheduled_duration = (known after apply)
+      + effective_labels           = {
+          + "environment"                = "staging"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + id                         = (known after apply)
+      + import_only                = (known after apply)
+      + key_ring                   = (known after apply)
+      + name                       = "secrets"
+      + primary                    = (known after apply)
+      + purpose                    = "ENCRYPT_DECRYPT"
+      + rotation_period            = "7776000s"
+      + terraform_labels           = {
+          + "environment"                = "staging"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+
+      + version_template (known after apply)
+    }
+
+  # module.kubernetes.google_kms_crypto_key_iam_member.gke_agent will be created
+  + resource "google_kms_crypto_key_iam_member" "gke_agent" {
+      + crypto_key_id = (known after apply)
+      + etag          = (known after apply)
+      + id            = (known after apply)
+      + member        = "serviceAccount:service-840048684354@container-engine-robot.iam.gserviceaccount.com"
+      + role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+    }
+
+  # module.kubernetes.google_kms_key_ring.gke will be created
+  + resource "google_kms_key_ring" "gke" {
+      + id       = (known after apply)
+      + location = "us-central1"
+      + name     = (known after apply)
+      + project  = "credit-scoring-mlops"
+    }
+
+  # module.kubernetes.google_project_iam_member.api["roles/logging.logWriter"] will be created
+  + resource "google_project_iam_member" "api" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-staging-api@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/logging.logWriter"
+    }
+
+  # module.kubernetes.google_project_iam_member.api["roles/monitoring.metricWriter"] will be created
+  + resource "google_project_iam_member" "api" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-staging-api@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/monitoring.metricWriter"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/artifactregistry.reader"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/logging.logWriter"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/monitoring.metricWriter"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/monitoring.viewer"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/monitoring.viewer"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/stackdriver.resourceMetadata.writer"
+    }
+
+  # module.kubernetes.google_service_account.api will be created
+  + resource "google_service_account" "api" {
+      + account_id      = "cs-staging-api"
+      + deletion_policy = "DELETE"
+      + disabled        = false
+      + display_name    = "credit-scoring API (staging)"
+      + email           = "cs-staging-api@credit-scoring-mlops.iam.gserviceaccount.com"
+      + id              = (known after apply)
+      + member          = "serviceAccount:cs-staging-api@credit-scoring-mlops.iam.gserviceaccount.com"
+      + name            = (known after apply)
+      + project         = "credit-scoring-mlops"
+      + unique_id       = (known after apply)
+    }
+
+  # module.kubernetes.google_service_account.nodes will be created
+  + resource "google_service_account" "nodes" {
+      + account_id      = "cs-staging-nodes"
+      + deletion_policy = "DELETE"
+      + disabled        = false
+      + display_name    = "GKE nodes (staging)"
+      + email           = "cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + id              = (known after apply)
+      + member          = "serviceAccount:cs-staging-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + name            = (known after apply)
+      + project         = "credit-scoring-mlops"
+      + unique_id       = (known after apply)
+    }
+
+  # module.kubernetes.google_service_account.trainer will be created
+  + resource "google_service_account" "trainer" {
+      + account_id      = "cs-staging-trainer"
+      + deletion_policy = "DELETE"
+      + disabled        = false
+      + display_name    = "credit-scoring trainer (staging)"
+      + email           = "cs-staging-trainer@credit-scoring-mlops.iam.gserviceaccount.com"
+      + id              = (known after apply)
+      + member          = "serviceAccount:cs-staging-trainer@credit-scoring-mlops.iam.gserviceaccount.com"
+      + name            = (known after apply)
+      + project         = "credit-scoring-mlops"
+      + unique_id       = (known after apply)
+    }
+
+  # module.kubernetes.google_service_account_iam_member.api_wi will be created
+  + resource "google_service_account_iam_member" "api_wi" {
+      + etag               = (known after apply)
+      + id                 = (known after apply)
+      + member             = "serviceAccount:credit-scoring-mlops.svc.id.goog[credit-scoring-staging/credit-scoring-api]"
+      + role               = "roles/iam.workloadIdentityUser"
+      + service_account_id = (known after apply)
+    }
+
+  # module.kubernetes.google_service_account_iam_member.trainer_wi will be created
+  + resource "google_service_account_iam_member" "trainer_wi" {
+      + etag               = (known after apply)
+      + id                 = (known after apply)
+      + member             = "serviceAccount:credit-scoring-mlops.svc.id.goog[credit-scoring-staging/credit-scoring-trainer]"
+      + role               = "roles/iam.workloadIdentityUser"
+      + service_account_id = (known after apply)
+    }
+
+  # module.kubernetes.google_storage_bucket_iam_member.trainer_dvc will be created
+  + resource "google_storage_bucket_iam_member" "trainer_dvc" {
+      + bucket = "credit-scoring-mlops-dvc"
+      + etag   = (known after apply)
+      + id     = (known after apply)
+      + member = "serviceAccount:cs-staging-trainer@credit-scoring-mlops.iam.gserviceaccount.com"
+      + role   = "roles/storage.objectAdmin"
+    }
+
+  # module.kubernetes.random_id.kms_suffix will be created
+  + resource "random_id" "kms_suffix" {
+      + b64_std     = (known after apply)
+      + b64_url     = (known after apply)
+      + byte_length = 2
+      + dec         = (known after apply)
+      + hex         = (known after apply)
+      + id          = (known after apply)
+    }
+
+  # module.monitoring.google_billing_budget.env will be created
+  + resource "google_billing_budget" "env" {
+      + billing_account = (sensitive value)
+      + deletion_policy = (known after apply)
+      + display_name    = "cs-staging-budget"
+      + id              = (known after apply)
+      + name            = (known after apply)
+
+      + all_updates_rule {
+          + disable_default_iam_recipients   = false
+          + enable_project_level_recipients  = false
+          + monitoring_notification_channels = (known after apply)
+          + schema_version                   = "1.0"
+        }
+
+      + amount {
+          + specified_amount {
+              + currency_code = "USD"
+              + units         = "30"
+            }
+        }
+
+      + budget_filter {
+          + credit_types           = [
+              + "FREE_TIER",
+              + "DISCOUNT",
+              + "SUSTAINED_USAGE_DISCOUNT",
+            ]
+          + credit_types_treatment = "INCLUDE_SPECIFIED_CREDITS"
+          + labels                 = {
+              + "environment" = "staging"
+            }
+          + projects               = [
+              + "projects/840048684354",
+            ]
+          + services               = (known after apply)
+        }
+
+      + threshold_rules {
+          + spend_basis       = "CURRENT_SPEND"
+          + threshold_percent = 0.25
+        }
+      + threshold_rules {
+          + spend_basis       = "CURRENT_SPEND"
+          + threshold_percent = 0.5
+        }
+      + threshold_rules {
+          + spend_basis       = "CURRENT_SPEND"
+          + threshold_percent = 0.9
+        }
+      + threshold_rules {
+          + spend_basis       = "CURRENT_SPEND"
+          + threshold_percent = 1
+        }
+    }
+
+  # module.monitoring.google_monitoring_alert_policy.api_error_logs will be created
+  + resource "google_monitoring_alert_policy" "api_error_logs" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "cs-staging: ошибки в логах API"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "credit-scoring-mlops"
+      + severity              = "ERROR"
+
+      + alert_strategy {
+          + auto_close = "1800s"
+
+          + notification_rate_limit {
+              + period = "300s"
+            }
+        }
+
+      + conditions {
+          + display_name = "Запись с severity >= ERROR"
+          + name         = (known after apply)
+
+          + condition_matched_log {
+              + filter = "resource.type = \"k8s_container\" AND resource.labels.cluster_name = \"cs-staging-gke\" AND resource.labels.namespace_name = \"credit-scoring-staging\" AND labels.\"k8s-pod/app\" = \"credit-scoring-api\" AND severity >= ERROR"
+            }
+        }
+
+      + documentation {
+          + content   = "В логах API ошибки. Порядок действий: docs/runbook.md#ошибки-api"
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.monitoring.google_monitoring_alert_policy.container_restarts will be created
+  + resource "google_monitoring_alert_policy" "container_restarts" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "cs-staging: перезапуски контейнеров"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "credit-scoring-mlops"
+      + severity              = "ERROR"
+
+      + conditions {
+          + display_name = "Больше 3 перезапусков за 10 минут"
+          + name         = (known after apply)
+
+          + condition_threshold {
+              + comparison      = "COMPARISON_GT"
+              + duration        = "0s"
+              + filter          = "metric.type = \"kubernetes.io/container/restart_count\" AND resource.type = \"k8s_container\" AND resource.label.cluster_name = \"cs-staging-gke\" AND resource.label.namespace_name = \"credit-scoring-staging\""
+              + threshold_value = 3
+
+              + aggregations {
+                  + alignment_period     = "600s"
+                  + cross_series_reducer = "REDUCE_SUM"
+                  + group_by_fields      = [
+                      + "resource.label.pod_name",
+                    ]
+                  + per_series_aligner   = "ALIGN_DELTA"
+                }
+            }
+        }
+
+      + documentation {
+          + content   = "Под перезапускается по кругу (OOM, падение при старте, liveness probe). Порядок действий: docs/runbook.md#перезапуски"
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.monitoring.google_monitoring_alert_policy.memory_limit will be created
+  + resource "google_monitoring_alert_policy" "memory_limit" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "cs-staging: память близко к лимиту"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "credit-scoring-mlops"
+      + severity              = "WARNING"
+
+      + conditions {
+          + display_name = "Память контейнера > 90% лимита 5 минут"
+          + name         = (known after apply)
+
+          + condition_threshold {
+              + comparison      = "COMPARISON_GT"
+              + duration        = "300s"
+              + filter          = "metric.type = \"kubernetes.io/container/memory/limit_utilization\" AND resource.type = \"k8s_container\" AND resource.label.cluster_name = \"cs-staging-gke\" AND resource.label.namespace_name = \"credit-scoring-staging\""
+              + threshold_value = 0.9
+
+              + aggregations {
+                  + alignment_period   = "60s"
+                  + per_series_aligner = "ALIGN_MEAN"
+                }
+            }
+        }
+
+      + documentation {
+          + content   = "Контейнеру скоро не хватит памяти, его убьёт OOM. Порядок действий: docs/runbook.md#память"
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.monitoring.google_monitoring_alert_policy.node_cpu will be created
+  + resource "google_monitoring_alert_policy" "node_cpu" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "cs-staging: CPU узлов"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "credit-scoring-mlops"
+      + severity              = "WARNING"
+
+      + conditions {
+          + display_name = "CPU узла > 85% доступного 15 минут"
+          + name         = (known after apply)
+
+          + condition_threshold {
+              + comparison      = "COMPARISON_GT"
+              + duration        = "900s"
+              + filter          = "metric.type = \"kubernetes.io/node/cpu/allocatable_utilization\" AND resource.type = \"k8s_node\" AND resource.label.cluster_name = \"cs-staging-gke\""
+              + threshold_value = 0.85
+
+              + aggregations {
+                  + alignment_period   = "60s"
+                  + per_series_aligner = "ALIGN_MEAN"
+                }
+            }
+        }
+
+      + documentation {
+          + content   = "Узлы перегружены, автомасштабирование упёрлось в максимум пула. Порядок действий: docs/runbook.md#cpu-узлов"
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.monitoring.google_monitoring_notification_channel.email will be created
+  + resource "google_monitoring_notification_channel" "email" {
+      + deletion_policy     = "DELETE"
+      + display_name        = "cs-staging email"
+      + enabled             = true
+      + force_delete        = false
+      + id                  = (known after apply)
+      + labels              = {
+          + "email_address" = "alerts@example.com"
+        }
+      + name                = (known after apply)
+      + project             = "credit-scoring-mlops"
+      + type                = "email"
+      + verification_status = (known after apply)
+    }
+
+  # module.network.google_compute_firewall.allow_health_checks will be created
+  + resource "google_compute_firewall" "allow_health_checks" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + destination_ranges = (known after apply)
+      + direction          = "INGRESS"
+      + enable_logging     = (known after apply)
+      + firewall_id        = (known after apply)
+      + id                 = (known after apply)
+      + name               = "cs-staging-allow-health-checks"
+      + network            = "cs-staging-vpc"
+      + priority           = 1000
+      + project            = "credit-scoring-mlops"
+      + self_link          = (known after apply)
+      + source_ranges      = [
+          + "130.211.0.0/22",
+          + "35.191.0.0/16",
+        ]
+      + target_tags        = [
+          + "cs-staging-node",
+        ]
+
+      + allow {
+          + ports    = []
+          + protocol = "tcp"
+        }
+    }
+
+  # module.network.google_compute_firewall.allow_iap_ssh[0] will be created
+  + resource "google_compute_firewall" "allow_iap_ssh" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + destination_ranges = (known after apply)
+      + direction          = "INGRESS"
+      + enable_logging     = (known after apply)
+      + firewall_id        = (known after apply)
+      + id                 = (known after apply)
+      + name               = "cs-staging-allow-iap-ssh"
+      + network            = "cs-staging-vpc"
+      + priority           = 1000
+      + project            = "credit-scoring-mlops"
+      + self_link          = (known after apply)
+      + source_ranges      = [
+          + "35.235.240.0/20",
+        ]
+      + target_tags        = [
+          + "cs-staging-node",
+        ]
+
+      + allow {
+          + ports    = [
+              + "22",
+            ]
+          + protocol = "tcp"
+        }
+    }
+
+  # module.network.google_compute_firewall.allow_internal will be created
+  + resource "google_compute_firewall" "allow_internal" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + destination_ranges = (known after apply)
+      + direction          = "INGRESS"
+      + enable_logging     = (known after apply)
+      + firewall_id        = (known after apply)
+      + id                 = (known after apply)
+      + name               = "cs-staging-allow-internal"
+      + network            = "cs-staging-vpc"
+      + priority           = 1000
+      + project            = "credit-scoring-mlops"
+      + self_link          = (known after apply)
+      + source_ranges      = [
+          + "10.10.0.0/20",
+          + "10.11.0.0/16",
+          + "10.12.0.0/20",
+        ]
+
+      + allow {
+          + ports    = []
+          + protocol = "icmp"
+        }
+      + allow {
+          + ports    = []
+          + protocol = "tcp"
+        }
+      + allow {
+          + ports    = []
+          + protocol = "udp"
+        }
+    }
+
+  # module.network.google_compute_firewall.deny_all_ingress will be created
+  + resource "google_compute_firewall" "deny_all_ingress" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + destination_ranges = (known after apply)
+      + direction          = "INGRESS"
+      + enable_logging     = (known after apply)
+      + firewall_id        = (known after apply)
+      + id                 = (known after apply)
+      + name               = "cs-staging-deny-all-ingress"
+      + network            = "cs-staging-vpc"
+      + priority           = 65534
+      + project            = "credit-scoring-mlops"
+      + self_link          = (known after apply)
+      + source_ranges      = [
+          + "0.0.0.0/0",
+        ]
+
+      + deny {
+          + ports    = []
+          + protocol = "all"
+        }
+
+      + log_config {
+          + metadata = "EXCLUDE_ALL_METADATA"
+        }
+    }
+
+  # module.network.google_compute_network.vpc will be created
+  + resource "google_compute_network" "vpc" {
+      + auto_create_subnetworks                   = false
+      + bgp_always_compare_med                    = (known after apply)
+      + bgp_best_path_selection_mode              = (known after apply)
+      + bgp_inter_region_cost                     = (known after apply)
+      + delete_bgp_always_compare_med             = false
+      + delete_default_routes_on_create           = false
+      + deletion_policy                           = "DELETE"
+      + gateway_ipv4                              = (known after apply)
+      + id                                        = (known after apply)
+      + internal_ipv6_range                       = (known after apply)
+      + mtu                                       = (known after apply)
+      + name                                      = "cs-staging-vpc"
+      + network_firewall_policy_enforcement_order = "AFTER_CLASSIC_FIREWALL"
+      + network_id                                = (known after apply)
+      + numeric_id                                = (known after apply)
+      + project                                   = "credit-scoring-mlops"
+      + routing_mode                              = "REGIONAL"
+      + self_link                                 = (known after apply)
+    }
+
+  # module.network.google_compute_router.router will be created
+  + resource "google_compute_router" "router" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + id                 = (known after apply)
+      + name               = "cs-staging-router"
+      + network            = (known after apply)
+      + project            = "credit-scoring-mlops"
+      + region             = "us-central1"
+      + router_id          = (known after apply)
+      + self_link          = (known after apply)
+    }
+
+  # module.network.google_compute_router_nat.nat will be created
+  + resource "google_compute_router_nat" "nat" {
+      + auto_network_tier                   = (known after apply)
+      + deletion_policy                     = "DELETE"
+      + drain_nat_ips                       = (known after apply)
+      + enable_dynamic_port_allocation      = (known after apply)
+      + enable_endpoint_independent_mapping = (known after apply)
+      + endpoint_types                      = (known after apply)
+      + icmp_idle_timeout_sec               = 30
+      + id                                  = (known after apply)
+      + min_ports_per_vm                    = (known after apply)
+      + name                                = "cs-staging-nat"
+      + nat_ip_allocate_option              = "AUTO_ONLY"
+      + nat_ips                             = (known after apply)
+      + project                             = "credit-scoring-mlops"
+      + region                              = "us-central1"
+      + router                              = "cs-staging-router"
+      + source_subnetwork_ip_ranges_to_nat  = "LIST_OF_SUBNETWORKS"
+      + tcp_established_idle_timeout_sec    = 1200
+      + tcp_time_wait_timeout_sec           = 120
+      + tcp_transitory_idle_timeout_sec     = 30
+      + type                                = "PUBLIC"
+      + udp_idle_timeout_sec                = 30
+
+      + log_config {
+          + enable = true
+          + filter = "ERRORS_ONLY"
+        }
+
+      + subnetwork {
+          + name                     = (known after apply)
+          + secondary_ip_range_names = []
+          + source_ip_ranges_to_nat  = [
+              + "ALL_IP_RANGES",
+            ]
+        }
+    }
+
+  # module.network.google_compute_subnetwork.gke will be created
+  + resource "google_compute_subnetwork" "gke" {
+      + allow_subnet_cidr_routes_overlap = (known after apply)
+      + creation_timestamp               = (known after apply)
+      + deletion_policy                  = "DELETE"
+      + external_ipv6_prefix             = (known after apply)
+      + fingerprint                      = (known after apply)
+      + gateway_address                  = (known after apply)
+      + id                               = (known after apply)
+      + internal_ipv6_prefix             = (known after apply)
+      + ip_cidr_range                    = "10.10.0.0/20"
+      + ipv6_cidr_range                  = (known after apply)
+      + ipv6_gce_endpoint                = (known after apply)
+      + name                             = "cs-staging-gke"
+      + network                          = (known after apply)
+      + private_ip_google_access         = true
+      + private_ipv6_google_access       = (known after apply)
+      + project                          = "credit-scoring-mlops"
+      + purpose                          = (known after apply)
+      + region                           = "us-central1"
+      + self_link                        = (known after apply)
+      + stack_type                       = (known after apply)
+      + state                            = (known after apply)
+      + subnetwork_id                    = (known after apply)
+
+      + secondary_ip_range {
+          + ip_cidr_range = "10.11.0.0/16"
+          + range_name    = "pods"
+        }
+      + secondary_ip_range {
+          + ip_cidr_range = "10.12.0.0/20"
+          + range_name    = "services"
+        }
+    }
+
+Plan: 34 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + api_service_account = "cs-staging-api@credit-scoring-mlops.iam.gserviceaccount.com"
+  + app_namespace       = "credit-scoring-staging"
+  + cluster_name        = "cs-staging-gke"
+  + get_credentials     = "gcloud container clusters get-credentials cs-staging-gke --location us-central1-a --project credit-scoring-mlops --dns-endpoint"
+  + network_name        = "cs-staging-vpc"
+  + subnet_name         = "cs-staging-gke"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

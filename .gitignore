@@ -12,3 +12,8 @@ mlflow.db
 # IDE
 .vscode/
 .idea/
+
+# Terraform: провайдеры и локальные планы в git не нужны, lock-файл коммичу
+.terraform/
+*.tfplan
+crash.log
