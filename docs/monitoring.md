@@ -92,3 +92,35 @@ Prometheus видит оба пода API и Gateway, все правила в �
 - после `kubectl scale --replicas=0` загорелся `CreditApiDown`;
 - тестовый критичный алерт во время canary вернул трафик на stable (веса 100/0) с причиной «новые критичные алерты в namespace»;
 - тот же алерт, загоревшийся до релиза, релиз не остановил.
+
+## Проверка на GKE
+
+Кластеры подняты через `terraform apply` (логи в `docs/terraform`), затем `scripts/gke_platform.sh` для каждого окружения. На оба окружения шла фоновая нагрузка, около 10 запросов в секунду, на клиентах из тестовой выборки.
+
+Первый релиз через CI упал в staging с `ImagePullBackOff`. В деплой уходил адрес образа без реестра, потому что у образа, загруженного из архива, первым в `RepoDigests` стоит локальное имя. Исправил в джобе пуша, а staging вернул на рабочие образы через workflow Rollback. Ошибки нашлись и в самом Rollback: образы передавались через `$GITHUB_ENV` в тот же шаг, а у `rollback.sh` были не те аргументы. После исправления откат прошёл.
+
+Дальше два релиза прошли полностью:
+
+- staging: canary 50% и promote;
+- production: после ручного approve canary 10% → 50%, promote, 6 раундов мониторинга, удаление canary.
+
+На дашборде Gateway видны оба шага canary в production, 5xx нет:
+
+![Gateway во время релиза в production](screenshots/grafana-gateway-production-canary.png)
+
+API и модель в production после релиза:
+
+![API и модель в production](screenshots/grafana-api-production.png)
+
+Логи API в production:
+
+![Логи в production](screenshots/grafana-logs-production.png)
+
+Сработавшие алерты:
+
+- Cloud Monitoring, «ошибки в логах API», пришёл на почту, как только приложение впервые запустилось в staging. Причину описал в разделе про логи, после исправления не повторялся.
+- `CreditApiAuthFailures` из Loki: в staging несколько минут слал запросы с неверным ключом, алерт пришёл в Alertmanager с описанием и ссылкой на runbook.
+
+![Alertmanager в staging](screenshots/alertmanager-staging.png)
+
+Uptime check `/api/health` включён в обоих окружениях после первого деплоя (`terraform apply -var enable_uptime_check=true`, лог `docs/terraform/apply_<env>_uptime.txt`).

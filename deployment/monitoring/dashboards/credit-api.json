@@ -668,7 +668,15 @@
               "instance": true,
               "job": true,
               "service": true,
-              "namespace": true
+              "namespace": true,
+              "model_name": true,
+              "model_md5": true
+            },
+            "indexByName": {
+              "track": 0,
+              "model_version": 1,
+              "revision": 2,
+              "pod": 3
             },
             "renameByName": {
               "pod": "под",
