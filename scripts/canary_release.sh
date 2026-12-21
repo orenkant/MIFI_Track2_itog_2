@@ -79,23 +79,40 @@ if [[ "$HAVE_PROM" == "1" ]]; then
     [[ -z "$FIRING_BEFORE" ]] || echo "::warning::Уже горят критичные алерты: $FIRING_BEFORE"
 fi
 
-# проверка по метрикам; печатает причину провала, если она есть
+GW="reporter=\"source\", destination_service_namespace=\"$NS\", destination_service_name=\"$CANARY\""
+
+# счётчики Gateway для canary: "всего 5xx". Серия появляется с первым запросом,
+# и если весь шаг уложился в один scrape, rate() её рост не увидит,
+# поэтому долю ошибок считаю по разнице счётчиков до и после шага
+gw_counts() {
+    [[ "$HAVE_PROM" == "1" ]] || return 0
+    echo "$(prom "sum(istio_requests_total{$GW}) or vector(0)")" \
+        "$(prom "sum(istio_requests_total{$GW, response_code=~\"5..\"}) or vector(0)")"
+}
+
+# проверка по метрикам; печатает причину провала, если она есть.
+# $2 - счётчики gw_counts до шага; пусто - canary не проверяю (после promote)
 prom_check() {
     [[ "$HAVE_PROM" == "1" ]] || return 0
-    local title="$1" canary="${2:-1}"
+    local title="$1" before="${2:-}"
     # даю Prometheus собрать метрики после последних запросов (scrape раз в 15 с)
     sleep 35
-    local gw="reporter=\"source\", destination_service_namespace=\"$NS\", destination_service_name=\"$CANARY\""
     local app="namespace=\"$NS\", route=~\"/predict.*\""
-    local err p95c p95s alerts
-    err="$(prom "(sum(rate(istio_requests_total{$gw, response_code=~\"5..\"}[2m])) or vector(0))
-        / sum(rate(istio_requests_total{$gw}[2m]))")"
+    local err="nan" p95c p95s alerts canary=0 after_counts
+    if [[ -n "$before" ]]; then
+        canary=1
+        after_counts="$(gw_counts)"
+        err="$(awk -v b0="${before% *}" -v b5="${before#* }" -v a0="${after_counts% *}" -v a5="${after_counts#* }" \
+            'BEGIN { n = a0 - b0; if (n <= 0) print "nan"; else printf "%.3f", (a5 - b5) / n }')"
+    fi
     p95c="$(prom "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{$app, track=\"canary\"}[2m]))) * 1000")"
     p95s="$(prom "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{$app, track=\"stable\"}[2m]))) * 1000")"
     alerts="$(prom "count(ALERTS{alertstate=\"firing\", severity=\"critical\", namespace=\"$NS\", alertname!~\"$FIRING_BEFORE\"}) or vector(0)")"
     # stdout функции - причина провала, отчёт пишу в stderr
-    report >&2 "$(printf '%s, Prometheus за 2 мин: 5xx canary %s, p95 canary %s мс, p95 stable %s мс, новых критичных алертов %s' \
-        "$title" "$err" "$p95c" "$p95s" "$alerts")"
+    local errors=""
+    [[ "$canary" == "0" ]] || errors="5xx canary за шаг $err, "
+    report >&2 "$(printf '%s, Prometheus: %sp95 за 2 мин canary %s мс, stable %s мс, новых критичных алертов %s' \
+        "$title" "$errors" "$p95c" "$p95s" "$alerts")"
 
     awk -v e="$err" -v c="$p95c" -v s="$p95s" -v a="$alerts" -v canary="$canary" \
         -v max_err="$MAX_ERROR_RATE" -v max_p95="$MAX_P95_MS" 'BEGIN {
@@ -168,12 +185,13 @@ for w in $CANARY_STEPS; do
     replicas=$(((STABLE_REPLICAS * w + 99) / 100))
     k scale deployment "$CANARY" --replicas="$((replicas > 0 ? replicas : 1))" >/dev/null
     rollout "$CANARY" 300s || abort "canary не масштабировался"
+    before="$(gw_counts)"
     set_weight "$w"
     check --track always --baseline --rounds "$CHECK_ROUNDS" --title "Canary $w%" ||
         abort "проверка на шаге $w%"
     # фоновый трафик без заголовка идёт по весам: так на canary попадает и его доля
     check --title "Трафик по весам $w%" || abort "трафик по весам на шаге $w%"
-    reason="$(prom_check "Canary $w%")"
+    reason="$(prom_check "Canary $w%" "$before")"
     [[ -z "$reason" ]] || abort "метрики на шаге $w%: $reason"
     [[ "$(restarts)" == "0" ]] || abort "перезапуски подов canary"
 done
@@ -188,7 +206,7 @@ FRONT_REV="$(revision_of credit-scoring-frontend)"
 kubectl apply -f "$MANIFEST"
 if ! rollout "$API" 600s || ! rollout credit-scoring-frontend ||
     ! check --revision "$REVISION" --rounds "$MONITOR_ROUNDS" --title "Мониторинг после релиза" ||
-    [[ -n "$(prom_check "После релиза" 0)" ]]; then
+    [[ -n "$(prom_check "После релиза")" ]]; then
     echo "::error::Promote не прошёл, откатываю stable на прошлую ревизию"
     k rollout undo "deployment/$API" --to-revision="$API_REV"
     k rollout undo deployment/credit-scoring-frontend --to-revision="$FRONT_REV"

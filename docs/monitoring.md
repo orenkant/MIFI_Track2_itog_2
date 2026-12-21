@@ -29,7 +29,9 @@ Prometheus собирает их через ServiceMonitor с метки `track`
 
 ## Логи
 
-API пишет одну строку JSON на запрос: `severity`, `route`, `status`, `duration_ms`, `batch_size`, `model_version`. При необработанной ошибке добавляется `traceback`. Пробы `/health` и `/ready` не логируются.
+API запускается через `src/api/serve.py`, поэтому JSON идёт с первой строки, включая сообщения uvicorn и предупреждения Python. Это понадобилось после первого деплоя в staging. Uvicorn писал стартовые строки текстом в stderr, GKE пометил их как ERROR, и сработал алерт Cloud Monitoring по ошибкам в логах.
+
+На каждый запрос API пишет одну строку JSON: `severity`, `route`, `status`, `duration_ms`, `batch_size`, `model_version`. При необработанной ошибке добавляется `traceback`. Пробы `/health` и `/ready` не логируются.
 
 Alloy читает логи через API Kubernetes, без hostPath на узлах, и вешает метки `namespace`, `pod`, `app`, `track` и `level` (из `severity`). Остальные поля разбираются запросом: `{app="credit-scoring-api"} | json | duration_ms > 200`. В GKE те же строки попадают в Cloud Logging, и `severity` там тоже распознаётся. На этом построен алерт по ошибкам из Terraform.
 
@@ -68,10 +70,10 @@ Loki отправляет алерты в тот же Alertmanager. Там же 
 
 ## Проверка canary по метрикам
 
-`scripts/canary_release.sh` на каждом шаге весов после синтетической проверки ждёт два scrape и спрашивает у Prometheus данные за 2 минуты:
+`scripts/canary_release.sh` на каждом шаге весов после синтетической проверки ждёт два scrape и спрашивает у Prometheus:
 
-- долю 5xx у canary на Gateway;
-- p95 canary и stable по метрикам приложения;
+- долю 5xx у canary на Gateway: по разнице счётчиков до и после шага, а не через `rate()`. Серия canary на Gateway появляется с первым запросом, а шаг может уложиться в один scrape;
+- p95 canary и stable по метрикам приложения за 2 минуты;
 - критичные алерты в namespace, которых не было до начала релиза.
 
 Шаг не проходит, если ошибок больше 1%, p95 выше 500 мс или в 1,5 раза выше, чем у stable, либо появился новый критичный алерт. Тогда трафик возвращается на stable. После promote проверяются только новые алерты.

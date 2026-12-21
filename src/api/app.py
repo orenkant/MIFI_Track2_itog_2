@@ -71,12 +71,11 @@ async def lifespan(app):
     state.clear()
 
 
-# за Gateway API доступен под префиксом /api, root_path нужен для Swagger (/api/docs)
+# префикс /api для Swagger (root_path) передаёт uvicorn, см. src/api/serve.py
 app = FastAPI(
     title="Credit Default Prediction API",
     version="2.0.0",
     lifespan=lifespan,
-    root_path=os.getenv("ROOT_PATH", ""),
 )
 app.middleware("http")(obs.observe_request)
 

@@ -42,7 +42,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH=/opt/venv/bin:$PATH \
     MODEL_PATH=/app/models/nn/pipeline.onnx \
     META_PATH=/app/models/nn/meta.json \
-    METRICS_PORT=9000
+    METRICS_PORT=9000 \
+    HOME=/tmp
 WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
@@ -61,7 +62,9 @@ LABEL org.opencontainers.image.title="credit-scoring-api" \
       org.opencontainers.image.revision=$GIT_SHA \
       model.version=$MODEL_VERSION
 
-# системный pip из базового образа тоже убираю: он не нужен, а сканер находит в нём CVE.
+# HOME=/tmp: корень только для чтения, а onnxruntime при импорте пишет id телеметрии
+# в домашний каталог и иначе ругается в stderr.
+# Системный pip из базового образа тоже убираю: он не нужен, а сканер находит в нём CVE.
 # Числовой uid, чтобы в Kubernetes работал runAsNonRoot
 RUN /usr/local/bin/python -m pip uninstall -y pip && \
     useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
@@ -72,4 +75,4 @@ EXPOSE 8000 9000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
 
-CMD ["uvicorn", "src.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["python", "-m", "src.api.serve"]

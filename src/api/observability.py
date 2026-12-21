@@ -2,7 +2,7 @@
 
 import json
 import logging
-import sys
+import logging.config
 import time
 import traceback
 from datetime import datetime, timezone
@@ -71,15 +71,32 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry, ensure_ascii=False)
 
 
+# всё в stdout одной строкой JSON: текст в stderr GKE помечает как ERROR
+LOG_CONFIG = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"json": {"()": JsonFormatter}},
+    "handlers": {
+        "stdout": {
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+            "stream": "ext://sys.stdout",
+        }
+    },
+    "loggers": {
+        "uvicorn": {"handlers": ["stdout"], "level": "INFO", "propagate": False},
+        "api": {"handlers": ["stdout"], "level": "INFO", "propagate": False},
+        # запросы логирует observe_request, access-лог uvicorn их бы дублировал
+        "uvicorn.access": {"handlers": [], "level": "WARNING", "propagate": False},
+    },
+    "root": {"handlers": ["stdout"], "level": "WARNING"},
+}
+
+
 def setup_logging():
-    """JSON-логи для API и uvicorn (uvicorn к этому моменту уже настроил свои)."""
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(JsonFormatter())
-    for name in ("api", "uvicorn", "uvicorn.error"):
-        logger = logging.getLogger(name)
-        logger.handlers = [handler]
-        logger.setLevel(logging.INFO)
-        logger.propagate = False
+    """JSON-логи для API, uvicorn и предупреждений Python."""
+    logging.config.dictConfig(LOG_CONFIG)
+    logging.captureWarnings(True)
 
 
 def init_series(model_version):
