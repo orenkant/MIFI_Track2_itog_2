@@ -277,7 +277,10 @@ jobs:
           for name in api frontend; do
             docker tag "credit-scoring-$name:dev" "$REGISTRY/$name:$GITHUB_SHA"
             docker push "$REGISTRY/$name:$GITHUB_SHA"
-            digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$REGISTRY/$name:$GITHUB_SHA")"
+            # у образа из архива первым в RepoDigests идёт локальное имя, беру только digest
+            repo_digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$REGISTRY/$name:$GITHUB_SHA")"
+            digest="$REGISTRY/$name@${repo_digest#*@}"
+            [[ "$digest" =~ @sha256:[0-9a-f]{64}$ ]] || { echo "::error::Не получил digest: $repo_digest"; exit 1; }
             echo "${name}_image=$digest" >> "$GITHUB_OUTPUT"
             echo "$name: \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
           done
