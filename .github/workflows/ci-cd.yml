@@ -34,13 +34,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - run: pip install flake8==7.5.0 black==26.10.1
+      - run: pip install flake8==7.5.0 black==26.10.1 pyyaml==6.0.3
       - name: flake8 и black
         run: |
           flake8 src tests frontend scripts loadtest
           black --check --diff src tests frontend scripts loadtest
       - name: shellcheck
         run: shellcheck scripts/*.sh infrastructure/scripts/*.sh
+      - name: promtool (алерты Prometheus и их тесты)
+        run: scripts/test_alerts.sh
 
   terraform:
     name: Terraform fmt и validate
@@ -109,6 +111,7 @@ jobs:
             kubectl kustomize "deployment/kubernetes/overlays/$env" > "$RUNNER_TEMP/k8s/$env.yaml"
           done
           cp deployment/kubernetes/platform/*.yaml "$RUNNER_TEMP/k8s/"
+          kubectl kustomize deployment/monitoring > "$RUNNER_TEMP/k8s/monitoring.yaml"
       - name: checkov (Terraform, Kubernetes, Dockerfile)
         run: |
           docker run --rm -e BC_SKIP_MAPPING=TRUE \
@@ -191,9 +194,9 @@ jobs:
           format: table
 
   e2e:
-    name: E2E в kind (деплой и canary)
+    name: E2E в kind (деплой, мониторинг и canary)
     needs: build
-    timeout-minutes: 25
+    timeout-minutes: 35
     runs-on: ubuntu-latest
     env:
       NS: credit-scoring-local
@@ -209,7 +212,7 @@ jobs:
         with:
           config: deployment/kind/cluster.yaml
           cluster_name: credit-scoring
-      - name: Istio, Gateway и приложение
+      - name: Istio, Gateway, мониторинг и приложение
         run: SKIP_BUILD=1 scripts/kind_up.sh
       # дальше действую от имени пользователя с теми же правами RBAC, что у CI в GKE
       - name: Права CI
@@ -226,6 +229,7 @@ jobs:
           CHECK_ROUNDS: "1"
           MONITOR_ROUNDS: "1"
           MAX_P95_MS: "1000"
+          REQUIRE_PROMETHEUS: "1"
         run: |
           kubectl -n gateway port-forward svc/public-istio 8080:80 >"$RUNNER_TEMP/port-forward.log" 2>&1 &
           for _ in $(seq 1 30); do curl -sf "$BASE_URL/api/health" >/dev/null && break; sleep 2; done
@@ -241,6 +245,7 @@ jobs:
           kubectl -n "$NS" get pods,deploy,svc,httproute -o wide
           kubectl -n "$NS" get events --sort-by=.lastTimestamp | tail -30
           kubectl -n "$NS" logs -l app=credit-scoring-api --tail=50 --all-containers
+          kubectl -n monitoring get pods -o wide
           cat "$RUNNER_TEMP/port-forward.log" || true
 
   push-images:
@@ -320,6 +325,7 @@ jobs:
           API_KEY: ${{ secrets.API_KEY }}
           REVISION: ${{ github.sha }}
           CANARY_STEPS: "50"
+          REQUIRE_PROMETHEUS: "1"
         run: scripts/canary_release.sh "$RUNNER_TEMP/release.yaml"
       - name: Состояние namespace
         if: failure() && steps.gke.outputs.available == 'true'
@@ -372,6 +378,7 @@ jobs:
           CANARY_STEPS: "10 50"
           CHECK_ROUNDS: "3"
           MONITOR_ROUNDS: "6"
+          REQUIRE_PROMETHEUS: "1"
         run: scripts/canary_release.sh "$RUNNER_TEMP/release.yaml"
       - name: Состояние namespace
         if: failure() && steps.gke.outputs.available == 'true'

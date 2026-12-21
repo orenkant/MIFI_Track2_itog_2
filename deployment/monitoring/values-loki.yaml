@@ -1,0 +1,77 @@
+# Loki одним процессом с файловым хранилищем: для одного кластера этого хватает,
+# объектное хранилище и масштабирование по компонентам здесь не нужны.
+deploymentMode: SingleBinary
+fullnameOverride: loki
+
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+  schemaConfig:
+    configs:
+      - from: "2026-01-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+  limits_config:
+    retention_period: 72h
+    allow_structured_metadata: true
+  compactor:
+    retention_enabled: true
+    delete_request_store: filesystem
+  # алерты по логам: правила из ConfigMap loki-alert-rules (deployment/monitoring/rules),
+  # срабатывания уходят в тот же Alertmanager, что и алерты Prometheus
+  rulerConfig:
+    alertmanager_url: http://kps-alertmanager.monitoring:9093
+    enable_api: true
+    storage:
+      type: local
+      local:
+        directory: /etc/loki/rules
+    wal:
+      dir: /var/loki/ruler-wal
+
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  # без auth tenant называется fake, правила лежат в каталоге с его именем
+  extraVolumes:
+    - name: alert-rules
+      configMap:
+        name: loki-alert-rules
+        optional: true
+  extraVolumeMounts:
+    - name: alert-rules
+      mountPath: /etc/loki/rules/fake
+      readOnly: true
+
+# режим SimpleScalable выключен целиком
+backend:
+  replicas: 0
+read:
+  replicas: 0
+write:
+  replicas: 0
+gateway:
+  enabled: false
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+lokiCanary:
+  enabled: false
+test:
+  enabled: false

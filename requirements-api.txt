@@ -4,3 +4,4 @@ onnxruntime==1.32.0
 fastapi==0.162.2
 uvicorn==0.54.0
 pydantic==2.14.3
+prometheus-client==0.27.0

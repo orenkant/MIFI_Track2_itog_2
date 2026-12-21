@@ -46,12 +46,17 @@ spec:
         - podSelector:
             matchLabels:
               app: credit-scoring-frontend
+      ports:
+        - protocol: TCP
+          port: 8000
+    # Prometheus ходит только на порт метрик
+    - from:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: monitoring
       ports:
         - protocol: TCP
-          port: 8000
+          port: 9000
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

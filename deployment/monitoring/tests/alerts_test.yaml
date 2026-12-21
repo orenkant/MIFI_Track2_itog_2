@@ -1,0 +1,96 @@
+# Unit-тесты алертов: promtool test rules (scripts/test_alerts.sh).
+# Ряды задаются как "старт+шаг x число_шагов", шаг по времени - 1 минута.
+rule_files:
+  - rules.yaml
+evaluation_interval: 1m
+
+tests:
+  # 14% ответов 5xx: алерт горит через 5 минут
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{namespace="ns", route="/predict", status="200"}'
+        values: "0+60x20"
+      - series: 'http_requests_total{namespace="ns", route="/predict", status="500"}'
+        values: "0+10x20"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: CreditApiHighErrorRate
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: CreditApiHighErrorRate
+        exp_alerts:
+          - exp_labels: {severity: critical, namespace: ns}
+            exp_annotations:
+              summary: "API в ns: 14.29% ответов 5xx"
+              runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#ошибки-api
+
+  # 1% ошибок - норма, алерта нет
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{namespace="ns", route="/predict", status="200"}'
+        values: "0+99x20"
+      - series: 'http_requests_total{namespace="ns", route="/predict", status="500"}'
+        values: "0+1x20"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: CreditApiHighErrorRate
+        exp_alerts: []
+
+  # подов нет совсем: серий up нет, срабатывает по Deployment
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_status_replicas_available{namespace="credit-scoring-staging", deployment="credit-scoring-api"}'
+        values: "2 2 0 0 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: CreditApiDown
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: CreditApiDown
+        exp_alerts:
+          - exp_labels: {severity: critical, namespace: credit-scoring-staging}
+            exp_annotations:
+              summary: "API в credit-scoring-staging: ни один под не отдаёт метрики"
+              runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#api-недоступен
+
+  # модель вдруг относит к дефолту всех: доля 100% при достаточном трафике
+  - interval: 1m
+    input_series:
+      - series: 'model_predictions_total{namespace="ns", model_version="mlp-v1", prediction="1"}'
+        values: "0+10x120"
+    alert_rule_test:
+      - eval_time: 100m
+        alertname: CreditModelDefaultShareShift
+        exp_alerts:
+          - exp_labels: {severity: warning, namespace: ns}
+            exp_annotations:
+              summary: "Модель в ns: доля дефолтов 100% вместо ~20%"
+              runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#сдвиг-доли-дефолтов
+
+  # 20% дефолтов, как на тестовой выборке: алерта нет
+  - interval: 1m
+    input_series:
+      - series: 'model_predictions_total{namespace="ns", model_version="mlp-v1", prediction="1"}'
+        values: "0+2x120"
+      - series: 'model_predictions_total{namespace="ns", model_version="mlp-v1", prediction="0"}'
+        values: "0+8x120"
+    alert_rule_test:
+      - eval_time: 100m
+        alertname: CreditModelDefaultShareShift
+        exp_alerts: []
+
+  # canary отвечает 5xx на треть запросов
+  - interval: 1m
+    input_series:
+      - series: 'istio_requests_total{reporter="source", destination_service_namespace="credit-scoring-production", destination_service_name="credit-scoring-api-canary", response_code="200"}'
+        values: "0+20x10"
+      - series: 'istio_requests_total{reporter="source", destination_service_namespace="credit-scoring-production", destination_service_name="credit-scoring-api-canary", response_code="503"}'
+        values: "0+10x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: CreditCanaryErrors
+        exp_alerts:
+          - exp_labels: {severity: critical, namespace: credit-scoring-production, destination_service_namespace: credit-scoring-production}
+            exp_annotations:
+              summary: "Canary в credit-scoring-production: 33.33% ответов 5xx"
+              runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#ошибки-canary

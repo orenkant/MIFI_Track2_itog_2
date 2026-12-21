@@ -6,6 +6,9 @@
 #
 # Шаги: canary-Deployment из нового манифеста -> веса из CANARY_STEPS с проверкой
 # на каждом шаге -> promote (apply всего манифеста) -> мониторинг -> удаление canary.
+# На каждом шаге две проверки: синтетические запросы (release_check.py) и метрики
+# Prometheus за последние 2 минуты (ошибки canary на Gateway, p95 canary против stable,
+# критичные алерты в namespace).
 # Если проверка canary не прошла, весь трафик возвращается на stable, canary удаляется.
 # Если провалился мониторинг после promote, stable откатывается на прошлую ревизию.
 set -euo pipefail
@@ -20,6 +23,10 @@ CHECK_ROUNDS="${CHECK_ROUNDS:-2}"
 MAX_P95_MS="${MAX_P95_MS:-500}"
 # мониторинг после promote: столько раундов проверки раз в 30 секунд
 MONITOR_ROUNDS="${MONITOR_ROUNDS:-4}"
+MAX_ERROR_RATE="${MAX_ERROR_RATE:-0.01}"
+# 1 - без Prometheus релиз не идёт; 0 - проверка по метрикам пропускается
+REQUIRE_PROMETHEUS="${REQUIRE_PROMETHEUS:-0}"
+PROM="/api/v1/namespaces/monitoring/services/kps-prometheus:9090/proxy/api/v1/query"
 
 cd "$(dirname "$0")/.."
 API=credit-scoring-api
@@ -39,6 +46,66 @@ check() {
 
 rollout() {
     k rollout status "deployment/$1" --timeout="${2:-300s}"
+}
+
+report() {
+    echo "$1"
+    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then echo "$1" >>"$GITHUB_STEP_SUMMARY"; fi
+}
+
+# одно число из ответа Prometheus (до 3 знаков); nan, если серий нет или 0/0
+prom() {
+    kubectl get --raw "$PROM?query=$(jq -rn --arg q "$1" '$q | @uri')" |
+        jq -r '.data.result[0].value[1] // "nan"
+          | if test("^-?[0-9.]+(e[-+]?[0-9]+)?$") then tonumber * 1000 | round / 1000 else "nan" end'
+}
+
+if prom 'vector(1)' >/dev/null 2>&1; then
+    HAVE_PROM=1
+elif [[ "$REQUIRE_PROMETHEUS" == "1" ]]; then
+    echo "::error::Prometheus недоступен (namespace monitoring), а REQUIRE_PROMETHEUS=1"
+    exit 1
+else
+    HAVE_PROM=0
+    echo "::warning::Prometheus недоступен, проверка по метрикам пропускается"
+fi
+
+# алерты, которые горели до релиза, не мешают выкатить исправление: смотрю только новые
+FIRING_BEFORE=""
+if [[ "$HAVE_PROM" == "1" ]]; then
+    q="ALERTS{alertstate=\"firing\", severity=\"critical\", namespace=\"$NS\"}"
+    FIRING_BEFORE="$(kubectl get --raw "$PROM?query=$(jq -rn --arg q "$q" '$q | @uri')" |
+        jq -r '[.data.result[].metric.alertname] | unique | join("|")')"
+    [[ -z "$FIRING_BEFORE" ]] || echo "::warning::Уже горят критичные алерты: $FIRING_BEFORE"
+fi
+
+# проверка по метрикам; печатает причину провала, если она есть
+prom_check() {
+    [[ "$HAVE_PROM" == "1" ]] || return 0
+    local title="$1" canary="${2:-1}"
+    # даю Prometheus собрать метрики после последних запросов (scrape раз в 15 с)
+    sleep 35
+    local gw="reporter=\"source\", destination_service_namespace=\"$NS\", destination_service_name=\"$CANARY\""
+    local app="namespace=\"$NS\", route=~\"/predict.*\""
+    local err p95c p95s alerts
+    err="$(prom "(sum(rate(istio_requests_total{$gw, response_code=~\"5..\"}[2m])) or vector(0))
+        / sum(rate(istio_requests_total{$gw}[2m]))")"
+    p95c="$(prom "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{$app, track=\"canary\"}[2m]))) * 1000")"
+    p95s="$(prom "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{$app, track=\"stable\"}[2m]))) * 1000")"
+    alerts="$(prom "count(ALERTS{alertstate=\"firing\", severity=\"critical\", namespace=\"$NS\", alertname!~\"$FIRING_BEFORE\"}) or vector(0)")"
+    # stdout функции - причина провала, отчёт пишу в stderr
+    report >&2 "$(printf '%s, Prometheus за 2 мин: 5xx canary %s, p95 canary %s мс, p95 stable %s мс, новых критичных алертов %s' \
+        "$title" "$err" "$p95c" "$p95s" "$alerts")"
+
+    awk -v e="$err" -v c="$p95c" -v s="$p95s" -v a="$alerts" -v canary="$canary" \
+        -v max_err="$MAX_ERROR_RATE" -v max_p95="$MAX_P95_MS" 'BEGIN {
+        if (a + 0 > 0) { print "новые критичные алерты в namespace"; exit }
+        if (!canary) exit
+        if (e == "nan") { print "в Prometheus нет запросов к canary"; exit }
+        if (e + 0 > max_err) { print "ошибок canary " e " > " max_err; exit }
+        if (c != "nan" && c + 0 > max_p95) { print "p95 canary " c " мс > " max_p95 " мс"; exit }
+        if (c != "nan" && s != "nan" && c + 0 > s * 1.5 + 20) print "p95 canary " c " мс против " s " мс у stable"
+    }'
 }
 
 if ! k get deployment "$API" >/dev/null 2>&1; then
@@ -104,6 +171,10 @@ for w in $CANARY_STEPS; do
     set_weight "$w"
     check --track always --baseline --rounds "$CHECK_ROUNDS" --title "Canary $w%" ||
         abort "проверка на шаге $w%"
+    # фоновый трафик без заголовка идёт по весам: так на canary попадает и его доля
+    check --title "Трафик по весам $w%" || abort "трафик по весам на шаге $w%"
+    reason="$(prom_check "Canary $w%")"
+    [[ -z "$reason" ]] || abort "метрики на шаге $w%: $reason"
     [[ "$(restarts)" == "0" ]] || abort "перезапуски подов canary"
 done
 
@@ -116,7 +187,8 @@ FRONT_REV="$(revision_of credit-scoring-frontend)"
 # apply возвращает и веса 100/0: пока stable обновляется, canary ещё жив
 kubectl apply -f "$MANIFEST"
 if ! rollout "$API" 600s || ! rollout credit-scoring-frontend ||
-    ! check --revision "$REVISION" --rounds "$MONITOR_ROUNDS" --title "Мониторинг после релиза"; then
+    ! check --revision "$REVISION" --rounds "$MONITOR_ROUNDS" --title "Мониторинг после релиза" ||
+    [[ -n "$(prom_check "После релиза" 0)" ]]; then
     echo "::error::Promote не прошёл, откатываю stable на прошлую ревизию"
     k rollout undo "deployment/$API" --to-revision="$API_REV"
     k rollout undo deployment/credit-scoring-frontend --to-revision="$FRONT_REV"

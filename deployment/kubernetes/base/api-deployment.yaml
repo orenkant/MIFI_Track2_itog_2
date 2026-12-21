@@ -53,6 +53,8 @@ spec:
           ports:
             - name: http
               containerPort: 8000
+            - name: metrics
+              containerPort: 9000
           envFrom:
             - configMapRef:
                 name: api-config

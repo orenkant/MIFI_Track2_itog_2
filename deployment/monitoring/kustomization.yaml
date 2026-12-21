@@ -1,0 +1,28 @@
+# Объекты мониторинга приложения поверх helm-чартов (scripts/monitoring_up.sh)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: monitoring
+
+resources:
+  - scrape.yaml
+  - alerts.yaml
+
+# имена без хеша: на них ссылаются values Loki и sidecar Grafana
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: loki-alert-rules
+    files:
+      - rules/loki-alerts.yaml
+  - name: dashboards-credit-scoring
+    files:
+      - dashboards/credit-api.json
+      - dashboards/credit-gateway.json
+      - dashboards/credit-logs.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Credit scoring

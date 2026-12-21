@@ -1,0 +1,115 @@
+# Алерты по метрикам приложения. Алерты по логам - в rules/loki-alerts.yaml,
+# по инфраструктуре GCP (узлы, память, uptime) - в Terraform, модуль monitoring.
+# У каждого алерта ссылка на раздел runbook с порядком действий.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: credit-scoring-api
+spec:
+  groups:
+    # доля предсказанных дефолтов: нужна и алерту, и дашборду
+    - name: credit-scoring-recording
+      rules:
+        - record: namespace:model_default_share:1h
+          expr: |
+            sum by (namespace) (increase(model_predictions_total{prediction="1"}[1h]))
+              /
+            sum by (namespace) (increase(model_predictions_total[1h]))
+    - name: credit-scoring-api
+      rules:
+        # если подов нет совсем, серий up тоже нет, поэтому смотрю ещё на Deployment
+        - alert: CreditApiDown
+          expr: |
+            sum by (namespace) (up{service="credit-scoring-api"}) == 0
+            or
+            sum by (namespace) (kube_deployment_status_replicas_available{deployment="credit-scoring-api", namespace=~"credit-scoring-.*"}) == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "API в {{ $labels.namespace }}: ни один под не отдаёт метрики"
+            runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#api-недоступен
+
+        - alert: CreditApiHighErrorRate
+          expr: |
+            sum by (namespace) (rate(http_requests_total{route=~"/predict.*", status=~"5.."}[5m]))
+              /
+            sum by (namespace) (rate(http_requests_total{route=~"/predict.*"}[5m]))
+              > 0.05
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "API в {{ $labels.namespace }}: {{ $value | humanizePercentage }} ответов 5xx"
+            runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#ошибки-api
+
+        - alert: CreditApiHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum by (namespace, le) (rate(http_request_duration_seconds_bucket{route=~"/predict.*"}[5m]))
+            ) > 0.5
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "API в {{ $labels.namespace }}: p95 {{ $value | humanizeDuration }}"
+            runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#высокая-задержка
+
+        # на тестовой выборке модель относит к дефолту 20% клиентов; сильное отклонение
+        # за час - признак сдвига входных данных или сломанной модели
+        - alert: CreditModelDefaultShareShift
+          expr: |
+            (
+              namespace:model_default_share:1h < 0.10
+              or namespace:model_default_share:1h > 0.35
+            )
+            and on (namespace) sum by (namespace) (increase(model_predictions_total[1h])) > 200
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Модель в {{ $labels.namespace }}: доля дефолтов {{ $value | humanizePercentage }} вместо ~20%"
+            runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#сдвиг-доли-дефолтов
+
+        - alert: CreditApiPodRestarts
+          expr: |
+            sum by (namespace, pod) (
+              increase(kube_pod_container_status_restarts_total{namespace=~"credit-scoring-.*"}[15m])
+            ) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: "Под {{ $labels.pod }} перезапустился {{ $value | humanize }} раз за 15 минут"
+            runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#перезапуски
+
+        - alert: CreditApiHpaAtMax
+          expr: |
+            kube_horizontalpodautoscaler_status_current_replicas{namespace=~"credit-scoring-.*"}
+              >= kube_horizontalpodautoscaler_spec_max_replicas{namespace=~"credit-scoring-.*"}
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "HPA {{ $labels.horizontalpodautoscaler }} в {{ $labels.namespace }} 15 минут на максимуме"
+            runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#hpa-на-максимуме
+
+        # трафик на canary по метрикам Gateway; у них namespace=gateway,
+        # поэтому кладу в namespace окружение назначения
+        - alert: CreditCanaryErrors
+          expr: |
+            label_replace(
+              sum by (destination_service_namespace) (
+                rate(istio_requests_total{reporter="source", destination_service_name="credit-scoring-api-canary", response_code=~"5.."}[2m])
+              )
+                /
+              sum by (destination_service_namespace) (
+                rate(istio_requests_total{reporter="source", destination_service_name="credit-scoring-api-canary"}[2m])
+              ) > 0.05,
+              "namespace", "$1", "destination_service_namespace", "(.*)"
+            )
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Canary в {{ $labels.namespace }}: {{ $value | humanizePercentage }} ответов 5xx"
+            runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#ошибки-canary

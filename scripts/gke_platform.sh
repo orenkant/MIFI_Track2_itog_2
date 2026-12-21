@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Подготовка кластера GKE после terraform apply: Istio (реализация Gateway API)
-# и общий Gateway на статическом IP из Terraform. Приложение деплоит CI.
+# Подготовка кластера GKE после terraform apply: Istio (реализация Gateway API),
+# общий Gateway на статическом IP из Terraform, мониторинг и права CI.
+# Приложение деплоит CI.
 set -euo pipefail
 
 ENV="${1:-}"
@@ -33,6 +34,9 @@ kubectl apply -f deployment/kubernetes/platform/gateway.yaml
 kubectl -n gateway patch gateway public --type merge \
   -p "{\"spec\":{\"addresses\":[{\"type\":\"IPAddress\",\"value\":\"${GATEWAY_IP}\"}]}}"
 kubectl -n gateway wait --for=condition=Programmed gateway/public --timeout=300s
+
+# Prometheus, Grafana, Loki; до ci-rbac.yaml, там есть Role в namespace monitoring
+scripts/monitoring_up.sh
 
 # namespace приложения и права CI в нём (аккаунт деплоя из окружения shared)
 NS="$(terraform -chdir="$TF_DIR" output -raw app_namespace)"

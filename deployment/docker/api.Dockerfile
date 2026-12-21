@@ -41,7 +41,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH=/opt/venv/bin:$PATH \
     MODEL_PATH=/app/models/nn/pipeline.onnx \
-    META_PATH=/app/models/nn/meta.json
+    META_PATH=/app/models/nn/meta.json \
+    METRICS_PORT=9000
 WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
@@ -66,7 +67,8 @@ RUN /usr/local/bin/python -m pip uninstall -y pip && \
     useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 USER 10001
 
-EXPOSE 8000
+# 8000 - API, 9000 - метрики Prometheus
+EXPOSE 8000 9000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
 

@@ -4,13 +4,15 @@ import hashlib
 import json
 import os
 import secrets
+import time
 from contextlib import asynccontextmanager
 
 import numpy as np
 import onnxruntime as ort
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.api import observability as obs
 from src.data.columns import FEATURE_COLS
 
 state = {}
@@ -45,6 +47,26 @@ async def lifespan(app):
     state["model_md5"] = file_md5(model_path)
     state["api_key"] = os.getenv("API_KEY", "")
     state["revision"] = os.getenv("APP_REVISION", "unknown")
+
+    obs.setup_logging()
+    obs.MODEL_INFO.clear()
+    obs.MODEL_INFO.labels(
+        state["model_name"],
+        state["model_version"],
+        state["revision"],
+        state["model_md5"],
+    ).set(1)
+    obs.init_series(state["model_version"])
+    obs.start_metrics_server(int(os.getenv("METRICS_PORT", "0")))
+    obs.log.info(
+        "модель загружена",
+        extra={
+            "fields": {
+                "model_version": state["model_version"],
+                "revision": state["revision"],
+            }
+        },
+    )
     yield
     state.clear()
 
@@ -56,6 +78,7 @@ app = FastAPI(
     lifespan=lifespan,
     root_path=os.getenv("ROOT_PATH", ""),
 )
+app.middleware("http")(obs.observe_request)
 
 
 class ClientData(BaseModel):
@@ -129,16 +152,30 @@ def check_api_key(x_api_key: str = Header(default="")):
     """Ключ из Secret; если API_KEY не задан (локально, тесты), проверки нет."""
     expected = state.get("api_key", "")
     if expected and not secrets.compare_digest(x_api_key, expected):
+        obs.AUTH_FAILURES.inc()
         raise HTTPException(status_code=401, detail="Неверный X-API-Key")
 
 
-def run_model(clients):
+def run_model(clients, request):
     # порядок колонок как при обучении, без pandas
     X = np.array(
         [[getattr(c, col) for col in FEATURE_COLS] for c in clients], dtype=np.float32
     )
+    start = time.perf_counter()
     proba = state["session"].run(None, {state["input_name"]: X})[0]
+    obs.INFERENCE.observe(time.perf_counter() - start)
+
     version = state["model_version"]
+    request.state.batch_size = len(clients)
+    request.state.model_version = version
+    obs.BATCH.observe(len(clients))
+    labels = (proba >= state["threshold"]).astype(int)
+    for cls in (0, 1):
+        n = int((labels == cls).sum())
+        if n:
+            obs.PREDICTIONS.labels(version, str(cls)).inc(n)
+    for p in proba:
+        obs.PROBABILITY.labels(version).observe(float(p))
     return [
         Prediction(
             default_prediction=int(p >= state["threshold"]),
@@ -176,8 +213,8 @@ def ready():
 
 
 @app.post("/predict", response_model=Prediction, dependencies=[Depends(check_api_key)])
-def predict_one(client: ClientData):
-    return run_model([client])[0]
+def predict_one(client: ClientData, request: Request):
+    return run_model([client], request)[0]
 
 
 @app.post(
@@ -185,9 +222,9 @@ def predict_one(client: ClientData):
     response_model=list[Prediction],
     dependencies=[Depends(check_api_key)],
 )
-def predict_batch(clients: list[ClientData]):
+def predict_batch(clients: list[ClientData], request: Request):
     if not clients:
         raise HTTPException(status_code=422, detail="Пустой список клиентов")
     if len(clients) > 1000:
         raise HTTPException(status_code=413, detail="Не больше 1000 клиентов за запрос")
-    return run_model(clients)
+    return run_model(clients, request)

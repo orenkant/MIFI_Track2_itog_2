@@ -13,6 +13,9 @@ spec:
     - name: http
       port: 8000
       targetPort: http
+    - name: metrics
+      port: 9000
+      targetPort: metrics
 ---
 # поды canary появляются только на время релиза, в остальное время у сервиса нет эндпоинтов
 apiVersion: v1
@@ -30,3 +33,6 @@ spec:
     - name: http
       port: 8000
       targetPort: http
+    - name: metrics
+      port: 9000
+      targetPort: metrics

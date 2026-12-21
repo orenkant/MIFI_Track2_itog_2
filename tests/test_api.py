@@ -1,11 +1,14 @@
 import json
+import logging
 
 import pandas as pd
 import pytest
 import torch
 from fastapi.testclient import TestClient
+from prometheus_client import REGISTRY
 
 from src.api.app import ClientData, app
+from src.api.observability import JsonFormatter
 from src.data.columns import FEATURE_COLS
 from src.data.make_dataset import clean_data
 from src.models.nn import CreditMLP, create_nn_preprocessor
@@ -133,3 +136,67 @@ def test_docs_behind_api_prefix(model_files, monkeypatch):
     with TestClient(app, root_path="/api") as c:
         assert "/api/openapi.json" in c.get("/docs").text
         assert c.get("/openapi.json").status_code == 200
+
+
+def metric(name, **labels):
+    """Значение метрики из реестра по умолчанию (0, если серии нет)."""
+    return REGISTRY.get_sample_value(name, labels) or 0
+
+
+def test_metrics_after_requests(client):
+    before = metric(
+        "http_requests_total", method="POST", route="/predict", status="200"
+    )
+    client.post("/predict", json=EXAMPLE)
+    client.post("/predict_batch", json=[EXAMPLE] * 3)
+    after = metric("http_requests_total", method="POST", route="/predict", status="200")
+    assert after == before + 1
+    assert metric("model_batch_size_count") >= 2
+    assert metric("model_default_probability_count", model_version="test-v1") >= 4
+    predicted = sum(
+        metric("model_predictions_total", model_version="test-v1", prediction=p)
+        for p in ("0", "1")
+    )
+    assert predicted >= 4
+    info = metric(
+        "model_info",
+        model_name="test",
+        model_version="test-v1",
+        revision="abc123",
+        model_md5=client.get("/ready").json()["model_md5"],
+    )
+    assert info == 1
+
+
+def test_metrics_route_is_template(client):
+    # несуществующий путь не создаёт свою серию
+    client.get("/no-such-path")
+    assert metric("http_requests_total", method="GET", route="unmatched", status="404")
+
+
+def test_auth_failures_counted(model_files, monkeypatch):
+    model_path, meta_path = model_files
+    monkeypatch.setenv("MODEL_PATH", str(model_path))
+    monkeypatch.setenv("META_PATH", str(meta_path))
+    monkeypatch.setenv("API_KEY", "secret-key")
+    before = metric("api_auth_failures_total")
+    with TestClient(app) as c:
+        c.post("/predict", json=EXAMPLE, headers={"X-API-Key": "wrong"})
+    assert metric("api_auth_failures_total") == before + 1
+
+
+def test_json_log_format():
+    record = logging.LogRecord("api", logging.ERROR, "", 0, "request", None, None)
+    record.fields = {"route": "/predict", "status": 500}
+    entry = json.loads(JsonFormatter().format(record))
+    assert entry["severity"] == "ERROR"
+    assert entry["time"].endswith("+00:00")
+    assert entry["route"] == "/predict" and entry["status"] == 500
+
+
+def test_series_exist_before_first_request(client):
+    labels = {"method": "POST", "route": "/predict_batch"}
+    assert (
+        REGISTRY.get_sample_value("http_request_duration_seconds_count", labels)
+        is not None
+    )

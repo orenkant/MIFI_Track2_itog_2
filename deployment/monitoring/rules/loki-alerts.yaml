@@ -1,0 +1,41 @@
+# Алерты по логам (Loki ruler -> Alertmanager). Метка level ставится в Alloy
+# из поля severity JSON-логов API.
+groups:
+  - name: credit-scoring-logs
+    rules:
+      - alert: CreditApiErrorLogs
+        expr: |
+          sum by (namespace) (count_over_time({app="credit-scoring-api", level="ERROR"}[5m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+          source: logs
+        annotations:
+          summary: "В логах API в {{ $labels.namespace }} записи уровня ERROR"
+          runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#ошибки-api
+
+      # подбор ключа или клиент со старым ключом
+      - alert: CreditApiAuthFailures
+        expr: |
+          sum by (namespace) (
+            count_over_time({app="credit-scoring-api", level="WARNING"} | json | status = 401 [5m])
+          ) > 20
+        labels:
+          severity: warning
+          source: logs
+        annotations:
+          summary: "API в {{ $labels.namespace }}: {{ $value }} запросов с неверным ключом за 5 минут"
+          runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#неверный-api-ключ
+
+      # отдельные медленные запросы (больше секунды) видны в логах раньше, чем сдвинется p95
+      - alert: CreditApiSlowRequests
+        expr: |
+          sum by (namespace) (
+            count_over_time({app="credit-scoring-api"} | json | duration_ms > 1000 [5m])
+          ) > 10
+        labels:
+          severity: warning
+          source: logs
+        annotations:
+          summary: "API в {{ $labels.namespace }}: {{ $value }} запросов дольше секунды за 5 минут"
+          runbook_url: https://github.com/orenkant/MIFI_Track2_itog_2/blob/main/docs/runbook.md#высокая-задержка

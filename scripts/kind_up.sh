@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Локальный стенд в kind: Gateway API + Istio, metrics-server, приложение (overlay local)
+# Локальный стенд в kind: Gateway API + Istio, metrics-server, мониторинг, приложение (overlay local).
+# Без мониторинга: MONITORING=0
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -55,6 +56,8 @@ kubectl apply -f deployment/kubernetes/platform/gateway.yaml
 kubectl -n gateway annotate gateway public networking.istio.io/service-type=ClusterIP --overwrite
 kubectl -n gateway wait --for=condition=Programmed gateway/public --timeout=180s
 
+[[ "${MONITORING:-1}" == "0" ]] || scripts/monitoring_up.sh
+
 # в CI образы уже собраны в отдельном шаге: SKIP_BUILD=1
 [[ "${SKIP_BUILD:-0}" == "1" ]] || docker compose build
 kind load docker-image credit-scoring-api:dev credit-scoring-frontend:dev --name "$CLUSTER"
@@ -66,3 +69,4 @@ kubectl -n "$NS" rollout status deployment/credit-scoring-frontend --timeout=180
 echo "Готово. Доступ через gateway:"
 echo "  kubectl -n gateway port-forward svc/public-istio 8080:80"
 echo "  curl localhost:8080/api/ready ; frontend: http://localhost:8080/"
+[[ "${MONITORING:-1}" == "0" ]] || echo "Grafana: kubectl -n monitoring port-forward svc/grafana 3000:80"
