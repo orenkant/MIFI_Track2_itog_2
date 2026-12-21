@@ -5,7 +5,10 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: __NS__
+  # метки те же, что в base/namespace.yaml: иначе apply одного манифеста снимает
+  # метки другого, и Gateway перестаёт принимать маршруты из namespace
   labels:
+    app.kubernetes.io/part-of: credit-scoring
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/warn: restricted
 ---
