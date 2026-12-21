@@ -1,0 +1,74 @@
+module.kubernetes.random_id.kms_suffix: Refreshing state... [id=kUc]
+module.kubernetes.google_kms_key_ring.gke: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/keyRings/cs-prod-gke-9147]
+module.kubernetes.google_service_account.trainer: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_service_account.nodes: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.network.google_compute_network.vpc: Refreshing state... [id=projects/credit-scoring-mlops/global/networks/cs-prod-vpc]
+module.monitoring.data.google_project.this: Reading...
+module.kubernetes.data.google_project.this: Reading...
+module.monitoring.google_monitoring_notification_channel.email: Refreshing state... [id=projects/credit-scoring-mlops/notificationChannels/11275732659189519266]
+module.network.google_compute_address.gateway: Refreshing state... [id=projects/credit-scoring-mlops/regions/us-central1/addresses/cs-prod-gateway-ip]
+module.kubernetes.google_storage_bucket_iam_member.trainer_dvc: Refreshing state... [id=b/credit-scoring-mlops-dvc/roles/storage.objectAdmin/serviceAccount:cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com]
+module.network.google_compute_firewall.deny_all_ingress: Refreshing state... [id=projects/credit-scoring-mlops/global/firewalls/cs-prod-deny-all-ingress]
+module.network.google_compute_router.router: Refreshing state... [id=projects/credit-scoring-mlops/regions/us-central1/routers/cs-prod-router]
+module.network.google_compute_firewall.allow_health_checks: Refreshing state... [id=projects/credit-scoring-mlops/global/firewalls/cs-prod-allow-health-checks]
+module.network.google_compute_subnetwork.gke: Refreshing state... [id=projects/credit-scoring-mlops/regions/us-central1/subnetworks/cs-prod-gke]
+module.network.google_compute_firewall.allow_internal: Refreshing state... [id=projects/credit-scoring-mlops/global/firewalls/cs-prod-allow-internal]
+module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]: Refreshing state... [id=credit-scoring-mlops/roles/monitoring.metricWriter/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]: Refreshing state... [id=credit-scoring-mlops/roles/stackdriver.resourceMetadata.writer/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]: Refreshing state... [id=credit-scoring-mlops/roles/logging.logWriter/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]: Refreshing state... [id=credit-scoring-mlops/roles/artifactregistry.reader/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/monitoring.viewer"]: Refreshing state... [id=credit-scoring-mlops/roles/monitoring.viewer/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_kms_crypto_key.secrets: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/keyRings/cs-prod-gke-9147/cryptoKeys/secrets]
+module.network.google_compute_router_nat.nat: Refreshing state... [id=credit-scoring-mlops/us-central1/cs-prod-router/cs-prod-nat]
+module.monitoring.data.google_project.this: Read complete after 3s [id=projects/credit-scoring-mlops]
+module.monitoring.google_billing_budget.env: Refreshing state... [id=billingAccounts/015F83-02D2C1-3B55B7/budgets/483b2f1a-2ea9-47d2-89be-3b5bceb394f6]
+module.kubernetes.data.google_project.this: Read complete after 3s [id=projects/credit-scoring-mlops]
+module.kubernetes.google_kms_crypto_key_iam_member.gke_agent: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/keyRings/cs-prod-gke-9147/cryptoKeys/secrets/roles/cloudkms.cryptoKeyEncrypterDecrypter/serviceAccount:service-840048684354@container-engine-robot.iam.gserviceaccount.com]
+module.kubernetes.google_container_cluster.this: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/clusters/cs-prod-gke]
+module.monitoring.google_monitoring_alert_policy.container_restarts: Refreshing state... [id=projects/credit-scoring-mlops/alertPolicies/9108770199866295529]
+module.monitoring.google_monitoring_alert_policy.api_error_logs: Refreshing state... [id=projects/credit-scoring-mlops/alertPolicies/17714721138274730551]
+module.monitoring.google_monitoring_alert_policy.node_cpu: Refreshing state... [id=projects/credit-scoring-mlops/alertPolicies/16069209224422104304]
+module.monitoring.google_monitoring_alert_policy.memory_limit: Refreshing state... [id=projects/credit-scoring-mlops/alertPolicies/778887943353265469]
+module.kubernetes.google_container_node_pool.cpu: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/clusters/cs-prod-gke/nodePools/cpu]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.kubernetes.google_service_account_iam_member.trainer_wi will be created
+  + resource "google_service_account_iam_member" "trainer_wi" {
+      + etag               = (known after apply)
+      + id                 = (known after apply)
+      + member             = "serviceAccount:credit-scoring-mlops.svc.id.goog[credit-scoring-production/credit-scoring-trainer]"
+      + role               = "roles/iam.workloadIdentityUser"
+      + service_account_id = "projects/credit-scoring-mlops/serviceAccounts/cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com"
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+module.kubernetes.google_service_account_iam_member.trainer_wi: Creating...
+module.kubernetes.google_service_account_iam_member.trainer_wi: Creation complete after 8s [id=projects/credit-scoring-mlops/serviceAccounts/cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/serviceAccount:credit-scoring-mlops.svc.id.goog[credit-scoring-production/credit-scoring-trainer]]
+
+Warning: Argument is deprecated
+
+  with module.kubernetes.google_container_cluster.this,
+  on ../../modules/kubernetes/main.tf line 40, in resource "google_container_cluster" "this":
+  40:   remove_default_node_pool = true
+
+On newer cluster versions (1.36.4-gke.1469000+) omit initial_node_count and
+node_config (or set initial_node_count = 0) instead.
+
+(and one more similar warning elsewhere)
+
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_namespace = "credit-scoring-production"
+cluster_location = "us-central1"
+cluster_name = "cs-prod-gke"
+gateway_ip = "34.173.50.57"
+get_credentials = "gcloud container clusters get-credentials cs-prod-gke --location us-central1 --project credit-scoring-mlops --dns-endpoint"
+network_name = "cs-prod-vpc"
+subnet_name = "cs-prod-gke"

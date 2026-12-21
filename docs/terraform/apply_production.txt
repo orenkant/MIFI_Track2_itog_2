@@ -1,0 +1,1119 @@
+module.kubernetes.data.google_project.this: Reading...
+module.monitoring.data.google_project.this: Reading...
+module.monitoring.data.google_project.this: Read complete after 2s [id=projects/credit-scoring-mlops]
+module.kubernetes.data.google_project.this: Read complete after 3s [id=projects/credit-scoring-mlops]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.kubernetes.google_container_cluster.this will be created
+  + resource "google_container_cluster" "this" {
+      + autopilot_privileged_admission           = (known after apply)
+      + cluster_ipv4_cidr                        = (known after apply)
+      + datapath_provider                        = "ADVANCED_DATAPATH"
+      + default_max_pods_per_node                = (known after apply)
+      + deletion_policy                          = "DELETE"
+      + deletion_protection                      = true
+      + disable_l4_lb_firewall_reconciliation    = false
+      + effective_labels                         = {
+          + "component"                  = "gke"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + emulated_version                         = (known after apply)
+      + enable_cilium_clusterwide_network_policy = false
+      + enable_fqdn_network_policy               = false
+      + enable_intranode_visibility              = (known after apply)
+      + enable_kubernetes_alpha                  = false
+      + enable_l4_ilb_subsetting                 = (known after apply)
+      + enable_legacy_abac                       = false
+      + enable_multi_networking                  = false
+      + enable_shielded_nodes                    = true
+      + endpoint                                 = (known after apply)
+      + id                                       = (known after apply)
+      + initial_node_count                       = 1
+      + label_fingerprint                        = (known after apply)
+      + location                                 = "us-central1"
+      + logging_service                          = (known after apply)
+      + master_version                           = (known after apply)
+      + monitoring_service                       = (known after apply)
+      + name                                     = "cs-prod-gke"
+      + network                                  = (known after apply)
+      + networking_mode                          = "VPC_NATIVE"
+      + node_locations                           = (known after apply)
+      + node_version                             = (known after apply)
+      + operation                                = (known after apply)
+      + private_ipv6_google_access               = (known after apply)
+      + project                                  = "credit-scoring-mlops"
+      + remove_default_node_pool                 = true
+      + resource_labels                          = {
+          + "component" = "gke"
+        }
+      + self_link                                = (known after apply)
+      + services_ipv4_cidr                       = (known after apply)
+      + subnetwork                               = (known after apply)
+      + terraform_labels                         = {
+          + "component"                  = "gke"
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + tpu_ipv4_cidr_block                      = (known after apply)
+
+      + addons_config {
+          + agent_sandbox_config (known after apply)
+          + cloudrun_config (known after apply)
+          + config_connector_config (known after apply)
+          + dns_cache_config (known after apply)
+          + gce_persistent_disk_csi_driver_config {
+              + enabled = true
+            }
+          + gcp_filestore_csi_driver_config (known after apply)
+          + gcs_fuse_csi_driver_config (known after apply)
+          + gke_backup_agent_config (known after apply)
+          + high_scale_checkpointing_config (known after apply)
+          + horizontal_pod_autoscaling {
+              + disabled = false
+            }
+          + http_load_balancing {
+              + disabled = false
+            }
+          + lustre_csi_driver_config (known after apply)
+          + network_policy_config (known after apply)
+          + node_readiness_config (known after apply)
+          + parallelstore_csi_driver_config (known after apply)
+          + pod_snapshot_config (known after apply)
+          + ray_operator_config (known after apply)
+          + slice_controller_config (known after apply)
+          + slurm_operator_config (known after apply)
+          + stateful_ha_config (known after apply)
+        }
+
+      + anonymous_authentication_config (known after apply)
+
+      + authenticator_groups_config (known after apply)
+
+      + autopilot_cluster_policy_config (known after apply)
+
+      + cluster_autoscaling {
+          + auto_provisioning_locations = (known after apply)
+          + autoscaling_profile         = "OPTIMIZE_UTILIZATION"
+          + enabled                     = (known after apply)
+
+          + auto_provisioning_defaults (known after apply)
+
+          + resource_limits (known after apply)
+        }
+
+      + confidential_nodes (known after apply)
+
+      + control_plane_endpoints_config {
+          + dns_endpoint_config {
+              + allow_external_traffic = true
+              + endpoint               = (known after apply)
+            }
+          + ip_endpoints_config {
+              + enabled = true
+            }
+        }
+
+      + cost_management_config (known after apply)
+
+      + database_encryption {
+          + key_name = (known after apply)
+          + state    = "ENCRYPTED"
+        }
+
+      + default_snat_status (known after apply)
+
+      + enterprise_config (known after apply)
+
+      + gateway_api_config {
+          + channel = "CHANNEL_STANDARD"
+        }
+
+      + gke_auto_upgrade_config (known after apply)
+
+      + identity_service_config (known after apply)
+
+      + ip_allocation_policy {
+          + cluster_ipv4_cidr_block       = (known after apply)
+          + cluster_secondary_range_name  = "pods"
+          + services_ipv4_cidr_block      = (known after apply)
+          + services_secondary_range_name = "services"
+          + stack_type                    = "IPV4"
+
+          + auto_ipam_config (known after apply)
+
+          + network_tier_config (known after apply)
+
+          + pod_cidr_overprovision_config (known after apply)
+        }
+
+      + logging_config {
+          + enable_components = [
+              + "SYSTEM_COMPONENTS",
+              + "WORKLOADS",
+            ]
+        }
+
+      + maintenance_policy {
+          + daily_maintenance_window {
+              + duration   = (known after apply)
+              + start_time = "02:00"
+            }
+        }
+
+      + managed_opentelemetry_config (known after apply)
+
+      + master_auth {
+          + client_certificate     = (known after apply)
+          + client_key             = (sensitive value)
+          + cluster_ca_certificate = (known after apply)
+
+          + client_certificate_config {
+              + issue_client_certificate = false
+            }
+        }
+
+      + master_authorized_networks_config {
+          + gcp_public_cidrs_access_enabled      = false
+          + private_endpoint_enforcement_enabled = (known after apply)
+        }
+
+      + mesh_certificates (known after apply)
+
+      + monitoring_config {
+          + enable_components = [
+              + "SYSTEM_COMPONENTS",
+            ]
+
+          + advanced_datapath_observability_config (known after apply)
+
+          + managed_prometheus {
+              + enabled = false
+
+              + auto_monitoring_config (known after apply)
+            }
+        }
+
+      + node_config (known after apply)
+
+      + node_creation_config (known after apply)
+
+      + node_pool (known after apply)
+
+      + node_pool_auto_config (known after apply)
+
+      + node_pool_defaults (known after apply)
+
+      + notification_config (known after apply)
+
+      + pod_autoscaling (known after apply)
+
+      + private_cluster_config {
+          + enable_private_nodes   = true
+          + master_ipv4_cidr_block = (known after apply)
+          + peering_name           = (known after apply)
+          + private_endpoint       = (known after apply)
+          + public_endpoint        = (known after apply)
+
+          + master_global_access_config (known after apply)
+        }
+
+      + rbac_binding_config (known after apply)
+
+      + release_channel {
+          + channel = "REGULAR"
+        }
+
+      + schedule_upgrade_config (known after apply)
+
+      + security_posture_config (known after apply)
+
+      + service_external_ips_config (known after apply)
+
+      + vertical_pod_autoscaling (known after apply)
+
+      + workload_identity_config {
+          + workload_pool = "credit-scoring-mlops.svc.id.goog"
+        }
+    }
+
+  # module.kubernetes.google_container_node_pool.cpu will be created
+  + resource "google_container_node_pool" "cpu" {
+      + cluster                     = "cs-prod-gke"
+      + deletion_policy             = "DELETE"
+      + id                          = (known after apply)
+      + initial_node_count          = 1
+      + instance_group_urls         = (known after apply)
+      + location                    = "us-central1"
+      + managed_instance_group_urls = (known after apply)
+      + max_pods_per_node           = (known after apply)
+      + name                        = "cpu"
+      + name_prefix                 = (known after apply)
+      + node_count                  = (known after apply)
+      + node_locations              = (known after apply)
+      + operation                   = (known after apply)
+      + project                     = "credit-scoring-mlops"
+      + version                     = (known after apply)
+
+      + autoscaling {
+          + location_policy      = "BALANCED"
+          + total_max_node_count = 6
+          + total_min_node_count = 3
+        }
+
+      + management {
+          + auto_repair  = true
+          + auto_upgrade = true
+        }
+
+      + network_config (known after apply)
+
+      + node_config {
+          + disk_size_gb       = 50
+          + disk_type          = "pd-balanced"
+          + effective_taints   = (known after apply)
+          + gpudirect_strategy = (known after apply)
+          + image_type         = "COS_CONTAINERD"
+          + labels             = {
+              + "pool" = "cpu"
+            }
+          + local_ssd_count    = (known after apply)
+          + logging_variant    = (known after apply)
+          + machine_type       = "n2-standard-4"
+          + metadata           = {
+              + "disable-legacy-endpoints" = "true"
+            }
+          + min_cpu_platform   = (known after apply)
+          + oauth_scopes       = [
+              + "https://www.googleapis.com/auth/cloud-platform",
+            ]
+          + preemptible        = false
+          + service_account    = "cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+          + spot               = false
+          + tags               = [
+              + "cs-prod-node",
+            ]
+
+          + boot_disk (known after apply)
+
+          + confidential_nodes (known after apply)
+
+          + containerd_config (known after apply)
+
+          + gcfs_config (known after apply)
+
+          + guest_accelerator (known after apply)
+
+          + kubelet_config (known after apply)
+
+          + linux_node_config (known after apply)
+
+          + node_image_config (known after apply)
+
+          + shielded_instance_config {
+              + enable_integrity_monitoring = true
+              + enable_secure_boot          = true
+            }
+
+          + windows_node_config (known after apply)
+
+          + workload_metadata_config {
+              + mode = "GKE_METADATA"
+            }
+        }
+
+      + node_drain_config (known after apply)
+
+      + upgrade_settings {
+          + max_surge       = 1
+          + max_unavailable = 0
+          + strategy        = "SURGE"
+
+          + blue_green_settings (known after apply)
+        }
+    }
+
+  # module.kubernetes.google_kms_crypto_key.secrets will be created
+  + resource "google_kms_crypto_key" "secrets" {
+      + crypto_key_backend         = (known after apply)
+      + deletion_policy            = "DELETE"
+      + destroy_scheduled_duration = (known after apply)
+      + effective_labels           = {
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + id                         = (known after apply)
+      + import_only                = (known after apply)
+      + key_ring                   = (known after apply)
+      + name                       = "secrets"
+      + primary                    = (known after apply)
+      + purpose                    = "ENCRYPT_DECRYPT"
+      + rotation_period            = "7776000s"
+      + terraform_labels           = {
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+
+      + version_template (known after apply)
+    }
+
+  # module.kubernetes.google_kms_crypto_key_iam_member.gke_agent will be created
+  + resource "google_kms_crypto_key_iam_member" "gke_agent" {
+      + crypto_key_id = (known after apply)
+      + etag          = (known after apply)
+      + id            = (known after apply)
+      + member        = "serviceAccount:service-840048684354@container-engine-robot.iam.gserviceaccount.com"
+      + role          = "roles/cloudkms.cryptoKeyEncrypterDecrypter"
+    }
+
+  # module.kubernetes.google_kms_key_ring.gke will be created
+  + resource "google_kms_key_ring" "gke" {
+      + id       = (known after apply)
+      + location = "us-central1"
+      + name     = (known after apply)
+      + project  = "credit-scoring-mlops"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/artifactregistry.reader"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/logging.logWriter"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/monitoring.metricWriter"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/monitoring.viewer"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/monitoring.viewer"
+    }
+
+  # module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"] will be created
+  + resource "google_project_iam_member" "nodes" {
+      + etag    = (known after apply)
+      + id      = (known after apply)
+      + member  = "serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + project = "credit-scoring-mlops"
+      + role    = "roles/stackdriver.resourceMetadata.writer"
+    }
+
+  # module.kubernetes.google_service_account.nodes will be created
+  + resource "google_service_account" "nodes" {
+      + account_id      = "cs-prod-nodes"
+      + deletion_policy = "DELETE"
+      + disabled        = false
+      + display_name    = "GKE nodes (production)"
+      + email           = "cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + id              = (known after apply)
+      + member          = "serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
+      + name            = (known after apply)
+      + project         = "credit-scoring-mlops"
+      + unique_id       = (known after apply)
+    }
+
+  # module.kubernetes.google_service_account.trainer will be created
+  + resource "google_service_account" "trainer" {
+      + account_id      = "cs-prod-trainer"
+      + deletion_policy = "DELETE"
+      + disabled        = false
+      + display_name    = "credit-scoring trainer (production)"
+      + email           = "cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com"
+      + id              = (known after apply)
+      + member          = "serviceAccount:cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com"
+      + name            = (known after apply)
+      + project         = "credit-scoring-mlops"
+      + unique_id       = (known after apply)
+    }
+
+  # module.kubernetes.google_service_account_iam_member.trainer_wi will be created
+  + resource "google_service_account_iam_member" "trainer_wi" {
+      + etag               = (known after apply)
+      + id                 = (known after apply)
+      + member             = "serviceAccount:credit-scoring-mlops.svc.id.goog[credit-scoring-production/credit-scoring-trainer]"
+      + role               = "roles/iam.workloadIdentityUser"
+      + service_account_id = (known after apply)
+    }
+
+  # module.kubernetes.google_storage_bucket_iam_member.trainer_dvc will be created
+  + resource "google_storage_bucket_iam_member" "trainer_dvc" {
+      + bucket = "credit-scoring-mlops-dvc"
+      + etag   = (known after apply)
+      + id     = (known after apply)
+      + member = "serviceAccount:cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com"
+      + role   = "roles/storage.objectAdmin"
+    }
+
+  # module.kubernetes.random_id.kms_suffix will be created
+  + resource "random_id" "kms_suffix" {
+      + b64_std     = (known after apply)
+      + b64_url     = (known after apply)
+      + byte_length = 2
+      + dec         = (known after apply)
+      + hex         = (known after apply)
+      + id          = (known after apply)
+    }
+
+  # module.monitoring.google_billing_budget.env will be created
+  + resource "google_billing_budget" "env" {
+      + billing_account = (sensitive value)
+      + deletion_policy = (known after apply)
+      + display_name    = "cs-prod-budget"
+      + id              = (known after apply)
+      + name            = (known after apply)
+
+      + all_updates_rule {
+          + disable_default_iam_recipients   = false
+          + enable_project_level_recipients  = false
+          + monitoring_notification_channels = (known after apply)
+          + schema_version                   = "1.0"
+        }
+
+      + amount {
+          + specified_amount {
+              + currency_code = "USD"
+              + units         = "40"
+            }
+        }
+
+      + budget_filter {
+          + credit_types           = [
+              + "FREE_TIER",
+              + "DISCOUNT",
+              + "SUSTAINED_USAGE_DISCOUNT",
+            ]
+          + credit_types_treatment = "INCLUDE_SPECIFIED_CREDITS"
+          + labels                 = {
+              + "environment" = "production"
+            }
+          + projects               = [
+              + "projects/840048684354",
+            ]
+          + services               = (known after apply)
+        }
+
+      + threshold_rules {
+          + spend_basis       = "CURRENT_SPEND"
+          + threshold_percent = 0.25
+        }
+      + threshold_rules {
+          + spend_basis       = "CURRENT_SPEND"
+          + threshold_percent = 0.5
+        }
+      + threshold_rules {
+          + spend_basis       = "CURRENT_SPEND"
+          + threshold_percent = 0.9
+        }
+      + threshold_rules {
+          + spend_basis       = "CURRENT_SPEND"
+          + threshold_percent = 1
+        }
+    }
+
+  # module.monitoring.google_monitoring_alert_policy.api_error_logs will be created
+  + resource "google_monitoring_alert_policy" "api_error_logs" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "cs-prod: ошибки в логах API"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "credit-scoring-mlops"
+      + severity              = "ERROR"
+
+      + alert_strategy {
+          + auto_close = "1800s"
+
+          + notification_rate_limit {
+              + period = "300s"
+            }
+        }
+
+      + conditions {
+          + display_name = "Запись с severity >= ERROR"
+          + name         = (known after apply)
+
+          + condition_matched_log {
+              + filter = "resource.type = \"k8s_container\" AND resource.labels.cluster_name = \"cs-prod-gke\" AND resource.labels.namespace_name = \"credit-scoring-production\" AND labels.\"k8s-pod/app\" = \"credit-scoring-api\" AND severity >= ERROR"
+            }
+        }
+
+      + documentation {
+          + content   = "В логах API ошибки. Порядок действий: docs/runbook.md#ошибки-api"
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.monitoring.google_monitoring_alert_policy.container_restarts will be created
+  + resource "google_monitoring_alert_policy" "container_restarts" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "cs-prod: перезапуски контейнеров"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "credit-scoring-mlops"
+      + severity              = "ERROR"
+
+      + conditions {
+          + display_name = "Больше 3 перезапусков за 10 минут"
+          + name         = (known after apply)
+
+          + condition_threshold {
+              + comparison      = "COMPARISON_GT"
+              + duration        = "0s"
+              + filter          = "metric.type = \"kubernetes.io/container/restart_count\" AND resource.type = \"k8s_container\" AND resource.label.cluster_name = \"cs-prod-gke\" AND resource.label.namespace_name = \"credit-scoring-production\""
+              + threshold_value = 3
+
+              + aggregations {
+                  + alignment_period     = "600s"
+                  + cross_series_reducer = "REDUCE_SUM"
+                  + group_by_fields      = [
+                      + "resource.label.pod_name",
+                    ]
+                  + per_series_aligner   = "ALIGN_DELTA"
+                }
+            }
+        }
+
+      + documentation {
+          + content   = "Под перезапускается по кругу (OOM, падение при старте, liveness probe). Порядок действий: docs/runbook.md#перезапуски"
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.monitoring.google_monitoring_alert_policy.memory_limit will be created
+  + resource "google_monitoring_alert_policy" "memory_limit" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "cs-prod: память близко к лимиту"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "credit-scoring-mlops"
+      + severity              = "WARNING"
+
+      + conditions {
+          + display_name = "Память контейнера > 90% лимита 5 минут"
+          + name         = (known after apply)
+
+          + condition_threshold {
+              + comparison      = "COMPARISON_GT"
+              + duration        = "300s"
+              + filter          = "metric.type = \"kubernetes.io/container/memory/limit_utilization\" AND resource.type = \"k8s_container\" AND resource.label.cluster_name = \"cs-prod-gke\" AND resource.label.namespace_name = \"credit-scoring-production\""
+              + threshold_value = 0.9
+
+              + aggregations {
+                  + alignment_period   = "60s"
+                  + per_series_aligner = "ALIGN_MEAN"
+                }
+            }
+        }
+
+      + documentation {
+          + content   = "Контейнеру скоро не хватит памяти, его убьёт OOM. Порядок действий: docs/runbook.md#память"
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.monitoring.google_monitoring_alert_policy.node_cpu will be created
+  + resource "google_monitoring_alert_policy" "node_cpu" {
+      + combiner              = "OR"
+      + creation_record       = (known after apply)
+      + deletion_policy       = "DELETE"
+      + display_name          = "cs-prod: CPU узлов"
+      + enabled               = true
+      + id                    = (known after apply)
+      + name                  = (known after apply)
+      + notification_channels = (known after apply)
+      + project               = "credit-scoring-mlops"
+      + severity              = "WARNING"
+
+      + conditions {
+          + display_name = "CPU узла > 85% доступного 15 минут"
+          + name         = (known after apply)
+
+          + condition_threshold {
+              + comparison      = "COMPARISON_GT"
+              + duration        = "900s"
+              + filter          = "metric.type = \"kubernetes.io/node/cpu/allocatable_utilization\" AND resource.type = \"k8s_node\" AND resource.label.cluster_name = \"cs-prod-gke\""
+              + threshold_value = 0.85
+
+              + aggregations {
+                  + alignment_period   = "60s"
+                  + per_series_aligner = "ALIGN_MEAN"
+                }
+            }
+        }
+
+      + documentation {
+          + content   = "Узлы перегружены, автомасштабирование упёрлось в максимум пула. Порядок действий: docs/runbook.md#cpu-узлов"
+          + mime_type = "text/markdown"
+        }
+    }
+
+  # module.monitoring.google_monitoring_notification_channel.email will be created
+  + resource "google_monitoring_notification_channel" "email" {
+      + deletion_policy     = "DELETE"
+      + display_name        = "cs-prod email"
+      + enabled             = true
+      + force_delete        = false
+      + id                  = (known after apply)
+      + labels              = {
+          + "email_address" = (sensitive value)
+        }
+      + name                = (known after apply)
+      + project             = "credit-scoring-mlops"
+      + type                = "email"
+      + verification_status = (known after apply)
+    }
+
+  # module.network.google_compute_address.gateway will be created
+  + resource "google_compute_address" "gateway" {
+      + address            = (known after apply)
+      + address_id         = (known after apply)
+      + address_type       = "EXTERNAL"
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + effective_labels   = {
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + id                 = (known after apply)
+      + label_fingerprint  = (known after apply)
+      + name               = "cs-prod-gateway-ip"
+      + network_tier       = "PREMIUM"
+      + prefix_length      = (known after apply)
+      + project            = "credit-scoring-mlops"
+      + purpose            = (known after apply)
+      + region             = "us-central1"
+      + self_link          = (known after apply)
+      + subnetwork         = (known after apply)
+      + terraform_labels   = {
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + users              = (known after apply)
+    }
+
+  # module.network.google_compute_firewall.allow_health_checks will be created
+  + resource "google_compute_firewall" "allow_health_checks" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + destination_ranges = (known after apply)
+      + direction          = "INGRESS"
+      + enable_logging     = (known after apply)
+      + firewall_id        = (known after apply)
+      + id                 = (known after apply)
+      + name               = "cs-prod-allow-health-checks"
+      + network            = "cs-prod-vpc"
+      + priority           = 1000
+      + project            = "credit-scoring-mlops"
+      + self_link          = (known after apply)
+      + source_ranges      = [
+          + "209.85.152.0/22",
+          + "209.85.204.0/22",
+          + "35.191.0.0/16",
+        ]
+      + target_tags        = [
+          + "cs-prod-node",
+        ]
+
+      + allow {
+          + ports    = [
+              + "10256",
+            ]
+          + protocol = "tcp"
+        }
+    }
+
+  # module.network.google_compute_firewall.allow_internal will be created
+  + resource "google_compute_firewall" "allow_internal" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + destination_ranges = (known after apply)
+      + direction          = "INGRESS"
+      + enable_logging     = (known after apply)
+      + firewall_id        = (known after apply)
+      + id                 = (known after apply)
+      + name               = "cs-prod-allow-internal"
+      + network            = "cs-prod-vpc"
+      + priority           = 1000
+      + project            = "credit-scoring-mlops"
+      + self_link          = (known after apply)
+      + source_ranges      = [
+          + "10.20.0.0/20",
+          + "10.21.0.0/16",
+          + "10.22.0.0/20",
+        ]
+
+      + allow {
+          + ports    = []
+          + protocol = "icmp"
+        }
+      + allow {
+          + ports    = []
+          + protocol = "tcp"
+        }
+      + allow {
+          + ports    = []
+          + protocol = "udp"
+        }
+    }
+
+  # module.network.google_compute_firewall.deny_all_ingress will be created
+  + resource "google_compute_firewall" "deny_all_ingress" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + destination_ranges = (known after apply)
+      + direction          = "INGRESS"
+      + enable_logging     = (known after apply)
+      + firewall_id        = (known after apply)
+      + id                 = (known after apply)
+      + name               = "cs-prod-deny-all-ingress"
+      + network            = "cs-prod-vpc"
+      + priority           = 65534
+      + project            = "credit-scoring-mlops"
+      + self_link          = (known after apply)
+      + source_ranges      = [
+          + "0.0.0.0/0",
+        ]
+
+      + deny {
+          + ports    = []
+          + protocol = "all"
+        }
+
+      + log_config {
+          + metadata = "EXCLUDE_ALL_METADATA"
+        }
+    }
+
+  # module.network.google_compute_network.vpc will be created
+  + resource "google_compute_network" "vpc" {
+      + auto_create_subnetworks                   = false
+      + bgp_always_compare_med                    = (known after apply)
+      + bgp_best_path_selection_mode              = (known after apply)
+      + bgp_inter_region_cost                     = (known after apply)
+      + delete_bgp_always_compare_med             = false
+      + delete_default_routes_on_create           = false
+      + deletion_policy                           = "DELETE"
+      + gateway_ipv4                              = (known after apply)
+      + id                                        = (known after apply)
+      + internal_ipv6_range                       = (known after apply)
+      + mtu                                       = (known after apply)
+      + name                                      = "cs-prod-vpc"
+      + network_firewall_policy_enforcement_order = "AFTER_CLASSIC_FIREWALL"
+      + network_id                                = (known after apply)
+      + numeric_id                                = (known after apply)
+      + project                                   = "credit-scoring-mlops"
+      + routing_mode                              = "REGIONAL"
+      + self_link                                 = (known after apply)
+    }
+
+  # module.network.google_compute_router.router will be created
+  + resource "google_compute_router" "router" {
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + id                 = (known after apply)
+      + name               = "cs-prod-router"
+      + network            = (known after apply)
+      + project            = "credit-scoring-mlops"
+      + region             = "us-central1"
+      + router_id          = (known after apply)
+      + self_link          = (known after apply)
+    }
+
+  # module.network.google_compute_router_nat.nat will be created
+  + resource "google_compute_router_nat" "nat" {
+      + auto_network_tier                   = (known after apply)
+      + deletion_policy                     = "DELETE"
+      + drain_nat_ips                       = (known after apply)
+      + enable_dynamic_port_allocation      = (known after apply)
+      + enable_endpoint_independent_mapping = (known after apply)
+      + endpoint_types                      = (known after apply)
+      + icmp_idle_timeout_sec               = 30
+      + id                                  = (known after apply)
+      + min_ports_per_vm                    = (known after apply)
+      + name                                = "cs-prod-nat"
+      + nat_ip_allocate_option              = "AUTO_ONLY"
+      + nat_ips                             = (known after apply)
+      + project                             = "credit-scoring-mlops"
+      + region                              = "us-central1"
+      + router                              = "cs-prod-router"
+      + source_subnetwork_ip_ranges_to_nat  = "LIST_OF_SUBNETWORKS"
+      + tcp_established_idle_timeout_sec    = 1200
+      + tcp_time_wait_timeout_sec           = 120
+      + tcp_transitory_idle_timeout_sec     = 30
+      + type                                = "PUBLIC"
+      + udp_idle_timeout_sec                = 30
+
+      + log_config {
+          + enable = true
+          + filter = "ERRORS_ONLY"
+        }
+
+      + subnetwork {
+          + name                     = (known after apply)
+          + secondary_ip_range_names = []
+          + source_ip_ranges_to_nat  = [
+              + "ALL_IP_RANGES",
+            ]
+        }
+    }
+
+  # module.network.google_compute_subnetwork.gke will be created
+  + resource "google_compute_subnetwork" "gke" {
+      + allow_subnet_cidr_routes_overlap = (known after apply)
+      + creation_timestamp               = (known after apply)
+      + deletion_policy                  = "DELETE"
+      + external_ipv6_prefix             = (known after apply)
+      + fingerprint                      = (known after apply)
+      + gateway_address                  = (known after apply)
+      + id                               = (known after apply)
+      + internal_ipv6_prefix             = (known after apply)
+      + ip_cidr_range                    = "10.20.0.0/20"
+      + ipv6_cidr_range                  = (known after apply)
+      + ipv6_gce_endpoint                = (known after apply)
+      + name                             = "cs-prod-gke"
+      + network                          = (known after apply)
+      + private_ip_google_access         = true
+      + private_ipv6_google_access       = (known after apply)
+      + project                          = "credit-scoring-mlops"
+      + purpose                          = (known after apply)
+      + region                           = "us-central1"
+      + self_link                        = (known after apply)
+      + stack_type                       = (known after apply)
+      + state                            = (known after apply)
+      + subnetwork_id                    = (known after apply)
+
+      + log_config {
+          + aggregation_interval = "INTERVAL_10_MIN"
+          + filter_expr          = "true"
+          + flow_sampling        = 0.5
+          + metadata             = "INCLUDE_ALL_METADATA"
+        }
+
+      + secondary_ip_range {
+          + ip_cidr_range = "10.21.0.0/16"
+          + range_name    = "pods"
+        }
+      + secondary_ip_range {
+          + ip_cidr_range = "10.22.0.0/20"
+          + range_name    = "services"
+        }
+    }
+
+Plan: 29 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + app_namespace    = "credit-scoring-production"
+  + cluster_location = "us-central1"
+  + cluster_name     = "cs-prod-gke"
+  + gateway_ip       = (known after apply)
+  + get_credentials  = "gcloud container clusters get-credentials cs-prod-gke --location us-central1 --project credit-scoring-mlops --dns-endpoint"
+  + network_name     = "cs-prod-vpc"
+  + subnet_name      = "cs-prod-gke"
+module.kubernetes.random_id.kms_suffix: Creating...
+module.kubernetes.random_id.kms_suffix: Creation complete after 0s [id=kUc]
+module.kubernetes.google_kms_key_ring.gke: Creating...
+module.kubernetes.google_service_account.trainer: Creating...
+module.kubernetes.google_service_account.nodes: Creating...
+module.monitoring.google_monitoring_notification_channel.email: Creating...
+module.network.google_compute_network.vpc: Creating...
+module.network.google_compute_address.gateway: Creating...
+module.monitoring.google_monitoring_notification_channel.email: Creation complete after 3s [id=projects/credit-scoring-mlops/notificationChannels/11275732659189519266]
+module.monitoring.google_billing_budget.env: Creating...
+module.kubernetes.google_kms_key_ring.gke: Creation complete after 3s [id=projects/credit-scoring-mlops/locations/us-central1/keyRings/cs-prod-gke-9147]
+module.kubernetes.google_kms_crypto_key.secrets: Creating...
+module.kubernetes.google_kms_crypto_key.secrets: Creation complete after 1s [id=projects/credit-scoring-mlops/locations/us-central1/keyRings/cs-prod-gke-9147/cryptoKeys/secrets]
+module.kubernetes.google_kms_crypto_key_iam_member.gke_agent: Creating...
+module.monitoring.google_billing_budget.env: Creation complete after 2s [id=billingAccounts/015F83-02D2C1-3B55B7/budgets/483b2f1a-2ea9-47d2-89be-3b5bceb394f6]
+module.kubernetes.google_kms_crypto_key_iam_member.gke_agent: Creation complete after 6s [id=projects/credit-scoring-mlops/locations/us-central1/keyRings/cs-prod-gke-9147/cryptoKeys/secrets/roles/cloudkms.cryptoKeyEncrypterDecrypter/serviceAccount:service-840048684354@container-engine-robot.iam.gserviceaccount.com]
+module.kubernetes.google_service_account.nodes: Still creating... [00m10s elapsed]
+module.kubernetes.google_service_account.trainer: Still creating... [00m10s elapsed]
+module.network.google_compute_network.vpc: Still creating... [00m10s elapsed]
+module.network.google_compute_address.gateway: Still creating... [00m10s elapsed]
+module.network.google_compute_address.gateway: Creation complete after 15s [id=projects/credit-scoring-mlops/regions/us-central1/addresses/cs-prod-gateway-ip]
+module.kubernetes.google_service_account.nodes: Creation complete after 15s [id=projects/credit-scoring-mlops/serviceAccounts/cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]: Creating...
+module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]: Creating...
+module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]: Creating...
+module.kubernetes.google_project_iam_member.nodes["roles/monitoring.viewer"]: Creating...
+module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]: Creating...
+module.kubernetes.google_service_account.trainer: Creation complete after 16s [id=projects/credit-scoring-mlops/serviceAccounts/cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_storage_bucket_iam_member.trainer_dvc: Creating...
+module.kubernetes.google_service_account_iam_member.trainer_wi: Creating...
+module.network.google_compute_network.vpc: Still creating... [00m20s elapsed]
+module.kubernetes.google_storage_bucket_iam_member.trainer_dvc: Creation complete after 5s [id=b/credit-scoring-mlops-dvc/roles/storage.objectAdmin/serviceAccount:cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com]
+module.network.google_compute_network.vpc: Creation complete after 25s [id=projects/credit-scoring-mlops/global/networks/cs-prod-vpc]
+module.network.google_compute_router.router: Creating...
+module.network.google_compute_firewall.deny_all_ingress: Creating...
+module.network.google_compute_subnetwork.gke: Creating...
+module.network.google_compute_firewall.allow_health_checks: Creating...
+module.network.google_compute_firewall.allow_internal: Creating...
+module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]: Creation complete after 10s [id=credit-scoring-mlops/roles/logging.logWriter/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]: Creation complete after 10s [id=credit-scoring-mlops/roles/monitoring.metricWriter/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/monitoring.viewer"]: Creation complete after 10s [id=credit-scoring-mlops/roles/monitoring.viewer/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]: Creation complete after 10s [id=credit-scoring-mlops/roles/artifactregistry.reader/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]: Creation complete after 10s [id=credit-scoring-mlops/roles/stackdriver.resourceMetadata.writer/serviceAccount:cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com]
+module.network.google_compute_router.router: Still creating... [00m10s elapsed]
+module.network.google_compute_subnetwork.gke: Still creating... [00m10s elapsed]
+module.network.google_compute_firewall.allow_internal: Still creating... [00m10s elapsed]
+module.network.google_compute_firewall.allow_health_checks: Still creating... [00m10s elapsed]
+module.network.google_compute_firewall.deny_all_ingress: Still creating... [00m10s elapsed]
+module.network.google_compute_firewall.deny_all_ingress: Creation complete after 12s [id=projects/credit-scoring-mlops/global/firewalls/cs-prod-deny-all-ingress]
+module.network.google_compute_firewall.allow_health_checks: Creation complete after 12s [id=projects/credit-scoring-mlops/global/firewalls/cs-prod-allow-health-checks]
+module.network.google_compute_firewall.allow_internal: Creation complete after 12s [id=projects/credit-scoring-mlops/global/firewalls/cs-prod-allow-internal]
+module.network.google_compute_router.router: Creation complete after 12s [id=projects/credit-scoring-mlops/regions/us-central1/routers/cs-prod-router]
+module.network.google_compute_subnetwork.gke: Still creating... [00m20s elapsed]
+module.network.google_compute_subnetwork.gke: Creation complete after 22s [id=projects/credit-scoring-mlops/regions/us-central1/subnetworks/cs-prod-gke]
+module.network.google_compute_router_nat.nat: Creating...
+module.kubernetes.google_container_cluster.this: Creating...
+module.network.google_compute_router_nat.nat: Still creating... [00m10s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [00m10s elapsed]
+module.network.google_compute_router_nat.nat: Creation complete after 13s [id=credit-scoring-mlops/us-central1/cs-prod-router/cs-prod-nat]
+module.kubernetes.google_container_cluster.this: Still creating... [00m20s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [00m30s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [00m40s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [00m50s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [01m00s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [01m10s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [01m20s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [01m30s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [01m40s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [01m50s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [02m00s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [02m10s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [02m20s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [02m30s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [02m40s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [02m50s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [03m00s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [03m10s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [03m20s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [03m30s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [03m40s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [03m50s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [04m00s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [04m10s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [04m21s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [04m31s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [04m41s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [04m51s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [05m01s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [05m11s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [05m21s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [05m31s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [05m41s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [05m51s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [06m01s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [06m11s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [06m21s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [06m31s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [06m41s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [06m51s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [07m01s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [07m11s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [07m21s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [07m31s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [07m41s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [07m51s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [08m01s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [08m11s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [08m21s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [08m31s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [08m41s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [08m51s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [09m01s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [09m11s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [09m21s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [09m31s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [09m41s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [09m51s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [10m01s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [10m11s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [10m21s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [10m31s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [10m41s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [10m51s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [11m01s elapsed]
+module.kubernetes.google_container_cluster.this: Still creating... [11m11s elapsed]
+module.kubernetes.google_container_cluster.this: Creation complete after 11m12s [id=projects/credit-scoring-mlops/locations/us-central1/clusters/cs-prod-gke]
+module.monitoring.google_monitoring_alert_policy.api_error_logs: Creating...
+module.monitoring.google_monitoring_alert_policy.container_restarts: Creating...
+module.monitoring.google_monitoring_alert_policy.node_cpu: Creating...
+module.monitoring.google_monitoring_alert_policy.memory_limit: Creating...
+module.kubernetes.google_container_node_pool.cpu: Creating...
+module.monitoring.google_monitoring_alert_policy.api_error_logs: Creation complete after 3s [id=projects/credit-scoring-mlops/alertPolicies/17714721138274730551]
+module.monitoring.google_monitoring_alert_policy.container_restarts: Creation complete after 5s [id=projects/credit-scoring-mlops/alertPolicies/9108770199866295529]
+module.monitoring.google_monitoring_alert_policy.memory_limit: Creation complete after 7s [id=projects/credit-scoring-mlops/alertPolicies/778887943353265469]
+module.monitoring.google_monitoring_alert_policy.node_cpu: Creation complete after 9s [id=projects/credit-scoring-mlops/alertPolicies/16069209224422104304]
+module.kubernetes.google_container_node_pool.cpu: Still creating... [00m10s elapsed]
+module.kubernetes.google_container_node_pool.cpu: Still creating... [00m20s elapsed]
+module.kubernetes.google_container_node_pool.cpu: Still creating... [00m30s elapsed]
+module.kubernetes.google_container_node_pool.cpu: Still creating... [00m40s elapsed]
+module.kubernetes.google_container_node_pool.cpu: Still creating... [00m50s elapsed]
+module.kubernetes.google_container_node_pool.cpu: Creation complete after 57s [id=projects/credit-scoring-mlops/locations/us-central1/clusters/cs-prod-gke/nodePools/cpu]
+
+Warning: Argument is deprecated
+
+  with module.kubernetes.google_container_cluster.this,
+  on ../../modules/kubernetes/main.tf line 40, in resource "google_container_cluster" "this":
+  40:   remove_default_node_pool = true
+
+On newer cluster versions (1.36.4-gke.1469000+) omit initial_node_count and
+node_config (or set initial_node_count = 0) instead.
+
+(and 2 more similar warnings elsewhere)
+
+Error: Error applying IAM policy for service account 'projects/credit-scoring-mlops/serviceAccounts/cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com': Error setting IAM policy for service account 'projects/credit-scoring-mlops/serviceAccounts/cs-prod-trainer@credit-scoring-mlops.iam.gserviceaccount.com': googleapi: Error 400: Identity Pool does not exist (credit-scoring-mlops.svc.id.goog). Please check that you specified a valid resource name as returned in the `name` attribute in the configuration API., badRequest
+
+  with module.kubernetes.google_service_account_iam_member.trainer_wi,
+  on ../../modules/kubernetes/workloads.tf line 22, in resource "google_service_account_iam_member" "trainer_wi":
+  22: resource "google_service_account_iam_member" "trainer_wi" {
+

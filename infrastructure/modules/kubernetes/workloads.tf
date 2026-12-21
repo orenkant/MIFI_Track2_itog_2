@@ -23,4 +23,7 @@ resource "google_service_account_iam_member" "trainer_wi" {
   service_account_id = google_service_account.trainer.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "serviceAccount:${var.project_id}.svc.id.goog[${local.app_namespace}/credit-scoring-trainer]"
+
+  # пул svc.id.goog появляется вместе с первым кластером с Workload Identity
+  depends_on = [google_container_cluster.this]
 }
