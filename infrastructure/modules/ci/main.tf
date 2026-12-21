@@ -15,36 +15,53 @@ resource "google_iam_workload_identity_pool" "github" {
 }
 
 resource "google_iam_workload_identity_pool_provider" "github" {
-  # checkov:skip=CKV_GCP_125:checkov ждёт assertion.sub == одно значение, но у джобов с GitHub Environment sub другой; ограничиваю репозиторием и веткой main
+  # checkov:skip=CKV_GCP_125:checkov ждёт assertion.sub == одно значение, но sub разный у PR, main и environment; ограничиваю id репозитория, а аккаунты делю по subject
   project                            = var.project_id
   workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
   workload_identity_pool_provider_id = "github"
   display_name                       = "GitHub OIDC"
 
   attribute_mapping = {
-    "google.subject"       = "assertion.sub"
-    "attribute.repository" = "assertion.repository"
-    "attribute.ref"        = "assertion.ref"
+    "google.subject"          = "assertion.sub"
+    "attribute.repository"    = "assertion.repository"
+    "attribute.repository_id" = "assertion.repository_id"
+    "attribute.ref"           = "assertion.ref"
+    "attribute.event_name"    = "assertion.event_name"
   }
 
-  # токены принимаются только из моего репозитория и только из ветки main
-  attribute_condition = "assertion.repository == \"${var.github_repository}\" && assertion.ref == \"refs/heads/main\""
+  # только мой репозиторий: имя и числовой id (имя можно занять после удаления),
+  # и только ветка main или PR в неё
+  attribute_condition = join(" && ", [
+    "assertion.repository == \"${var.github_repository}\"",
+    "assertion.repository_id == \"${var.github_repository_id}\"",
+    "(assertion.ref == \"refs/heads/main\" || assertion.event_name == \"pull_request\")",
+  ])
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
   }
 }
 
+locals {
+  pool = google_iam_workload_identity_pool.github.name
+  # sub у джобов с environment: repo:<owner>/<name>:environment:<env>
+  deployers = {
+    staging    = "principal://iam.googleapis.com/${local.pool}/subject/repo:${var.github_repository}:environment:staging"
+    production = "principal://iam.googleapis.com/${local.pool}/subject/repo:${var.github_repository}:environment:production"
+  }
+}
+
+# сборка: любые джобы репозитория, в том числе PR. Прав на кластеры нет
 resource "google_service_account" "ci" {
   project      = var.project_id
   account_id   = "github-ci"
-  display_name = "GitHub Actions CI/CD"
+  display_name = "GitHub Actions: сборка образов"
 }
 
 resource "google_service_account_iam_member" "ci_wif" {
   service_account_id = google_service_account.ci.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository/${var.github_repository}"
+  member             = "principalSet://iam.googleapis.com/${local.pool}/attribute.repository_id/${var.github_repository_id}"
 }
 
 # пуш образов только в свой репозиторий Artifact Registry
@@ -56,18 +73,45 @@ resource "google_artifact_registry_repository_iam_member" "ci_push" {
   member     = "serviceAccount:${google_service_account.ci.email}"
 }
 
-# dvc pull при сборке образа
+# dvc pull модели перед сборкой образа
 resource "google_storage_bucket_iam_member" "ci_dvc_read" {
   bucket = var.dvc_bucket
   role   = "roles/storage.objectViewer"
   member = "serviceAccount:${google_service_account.ci.email}"
 }
 
-# деплой в кластеры: права на объекты Kubernetes, без управления самими кластерами
-resource "google_project_iam_member" "ci_deploy" {
-  project = var.project_id
-  role    = "roles/container.developer"
-  member  = "serviceAccount:${google_service_account.ci.email}"
+# деплой: отдельный аккаунт на каждое окружение, доступен только джобам
+# с этим GitHub Environment. В IAM только подключение к кластеру,
+# что можно делать внутри, задаёт RBAC в namespace (scripts/gke_platform.sh)
+resource "google_service_account" "deployer" {
+  for_each     = local.deployers
+  project      = var.project_id
+  account_id   = "github-deploy-${each.key}"
+  display_name = "GitHub Actions: деплой в ${each.key}"
+}
+
+resource "google_service_account_iam_member" "deployer_wif" {
+  for_each           = local.deployers
+  service_account_id = google_service_account.deployer[each.key].name
+  role               = "roles/iam.workloadIdentityUser"
+  member             = each.value
+}
+
+resource "google_project_iam_member" "deployer_connect" {
+  for_each = local.deployers
+  project  = var.project_id
+  role     = "roles/container.clusterViewer"
+  member   = "serviceAccount:${google_service_account.deployer[each.key].email}"
+}
+
+# rollback проверяет, что образ с нужным тегом есть в реестре
+resource "google_artifact_registry_repository_iam_member" "deployer_read" {
+  for_each   = local.deployers
+  project    = var.project_id
+  location   = var.region
+  repository = var.registry_id
+  role       = "roles/artifactregistry.reader"
+  member     = "serviceAccount:${google_service_account.deployer[each.key].email}"
 }
 
 # Cloud Build собирает тяжёлый GPU-образ бенчмарка внутри сети Google

@@ -13,7 +13,9 @@ NS=credit-scoring-local
 # модель в образ API приходит через dvc pull из GCS, для этого нужен ADC.
 # Без доступа к GCP: dvc repro, затем MODEL_SOURCE=local ./scripts/kind_up.sh
 export MODEL_SOURCE="${MODEL_SOURCE:-dvc}"
-if [[ "$MODEL_SOURCE" == "local" ]]; then
+if [[ "${SKIP_BUILD:-0}" == "1" ]]; then
+    :
+elif [[ "$MODEL_SOURCE" == "local" ]]; then
     export GOOGLE_APPLICATION_CREDENTIALS=/dev/null
     [[ -f models/nn/pipeline.onnx ]] || { echo "Нет models/nn/pipeline.onnx: dvc repro"; exit 1; }
 else
@@ -25,7 +27,7 @@ else
     fi
 fi
 
-if ! kind get clusters | grep -qx "$CLUSTER"; then
+if ! grep -qx "$CLUSTER" <<<"$(kind get clusters)"; then
     kind create cluster --config deployment/kind/cluster.yaml
 fi
 kubectl config use-context "kind-$CLUSTER"
@@ -53,7 +55,8 @@ kubectl apply -f deployment/kubernetes/platform/gateway.yaml
 kubectl -n gateway annotate gateway public networking.istio.io/service-type=ClusterIP --overwrite
 kubectl -n gateway wait --for=condition=Programmed gateway/public --timeout=180s
 
-docker compose build
+# в CI образы уже собраны в отдельном шаге: SKIP_BUILD=1
+[[ "${SKIP_BUILD:-0}" == "1" ]] || docker compose build
 kind load docker-image credit-scoring-api:dev credit-scoring-frontend:dev --name "$CLUSTER"
 
 kubectl apply -k deployment/kubernetes/overlays/local

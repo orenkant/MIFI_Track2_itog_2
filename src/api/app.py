@@ -19,7 +19,7 @@ state = {}
 def file_md5(path):
     """md5 файла модели: тот же хеш, что у DVC в dvc.lock."""
     with open(path, "rb") as f:
-        return hashlib.md5(f.read()).hexdigest()
+        return hashlib.md5(f.read(), usedforsecurity=False).hexdigest()
 
 
 def load_session(model_path, threads):
@@ -44,6 +44,7 @@ async def lifespan(app):
     state["model_version"] = os.getenv("MODEL_VERSION", meta["model_name"])
     state["model_md5"] = file_md5(model_path)
     state["api_key"] = os.getenv("API_KEY", "")
+    state["revision"] = os.getenv("APP_REVISION", "unknown")
     yield
     state.clear()
 
@@ -170,6 +171,7 @@ def ready():
         "model_version": state["model_version"],
         "model_md5": state["model_md5"],
         "threshold": state["threshold"],
+        "revision": state["revision"],
     }
 
 

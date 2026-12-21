@@ -9,98 +9,126 @@ By Prisma Cloud | version: 3.4.15
 
 terraform scan results:
 
-Passed checks: 146, Failed checks: 0, Skipped checks: 18
+Passed checks: 153, Failed checks: 0, Skipped checks: 18
 
 Check: CKV_GCP_118: "Ensure IAM workload identity pool provider is restricted"
 	PASSED for resource: module.ci.google_iam_workload_identity_pool_provider.github
-	File: /modules/ci/main.tf:17-36
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:17-43
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_101: "Ensure that Artifact Registry repositories are not anonymously or publicly accessible"
 	PASSED for resource: module.ci.google_artifact_registry_repository_iam_member.ci_push
-	File: /modules/ci/main.tf:51-57
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:68-74
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_28: "Ensure that Cloud Storage bucket is not anonymously or publicly accessible"
 	PASSED for resource: module.ci.google_storage_bucket_iam_member.ci_dvc_read
-	File: /modules/ci/main.tf:60-64
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:77-81
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
-	PASSED for resource: module.ci.google_project_iam_member.ci_deploy
-	File: /modules/ci/main.tf:67-71
-	Calling File: /environments/shared/main.tf:11-19
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["production"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
-	PASSED for resource: module.ci.google_project_iam_member.ci_deploy
-	File: /modules/ci/main.tf:67-71
-	Calling File: /environments/shared/main.tf:11-19
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["production"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
-	PASSED for resource: module.ci.google_project_iam_member.ci_deploy
-	File: /modules/ci/main.tf:67-71
-	Calling File: /environments/shared/main.tf:11-19
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["production"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
-	PASSED for resource: module.ci.google_project_iam_member.ci_deploy
-	File: /modules/ci/main.tf:67-71
-	Calling File: /environments/shared/main.tf:11-19
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["production"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
-	PASSED for resource: module.ci.google_project_iam_member.ci_deploy
-	File: /modules/ci/main.tf:67-71
-	Calling File: /environments/shared/main.tf:11-19
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["production"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
+Check: CKV_GCP_101: "Ensure that Artifact Registry repositories are not anonymously or publicly accessible"
+	PASSED for resource: module.ci.google_artifact_registry_repository_iam_member.deployer_read["production"]
+	File: /modules/ci/main.tf:108-115
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_29: "Ensure that Cloud Storage buckets have uniform bucket-level access enabled"
 	PASSED for resource: module.ci.google_storage_bucket.build_sources
-	File: /modules/ci/main.tf:80-98
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:124-142
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_114: "Ensure public access prevention is enforced on Cloud Storage bucket"
 	PASSED for resource: module.ci.google_storage_bucket.build_sources
-	File: /modules/ci/main.tf:80-98
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:124-142
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_28: "Ensure that Cloud Storage bucket is not anonymously or publicly accessible"
 	PASSED for resource: module.ci.google_storage_bucket_iam_member.cloud_build_sources
-	File: /modules/ci/main.tf:100-104
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:144-148
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_28: "Ensure that Cloud Storage bucket is not anonymously or publicly accessible"
 	PASSED for resource: module.ci.google_storage_bucket_iam_member.cloud_build_dvc_read
-	File: /modules/ci/main.tf:106-110
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:150-154
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_101: "Ensure that Artifact Registry repositories are not anonymously or publicly accessible"
 	PASSED for resource: module.ci.google_artifact_registry_repository_iam_member.cloud_build_push
-	File: /modules/ci/main.tf:112-118
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:156-162
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
 	PASSED for resource: module.ci.google_project_iam_member.cloud_build_logs
-	File: /modules/ci/main.tf:120-124
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:164-168
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
 	PASSED for resource: module.ci.google_project_iam_member.cloud_build_logs
-	File: /modules/ci/main.tf:120-124
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:164-168
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
 	PASSED for resource: module.ci.google_project_iam_member.cloud_build_logs
-	File: /modules/ci/main.tf:120-124
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:164-168
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
 	PASSED for resource: module.ci.google_project_iam_member.cloud_build_logs
-	File: /modules/ci/main.tf:120-124
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:164-168
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
 	PASSED for resource: module.ci.google_project_iam_member.cloud_build_logs
-	File: /modules/ci/main.tf:120-124
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:164-168
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["staging"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
+Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["staging"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
+Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["staging"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
+Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["staging"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
+Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
+	PASSED for resource: module.ci.google_project_iam_member.deployer_connect["staging"]
+	File: /modules/ci/main.tf:100-105
+	Calling File: /environments/shared/main.tf:11-20
+Check: CKV_GCP_101: "Ensure that Artifact Registry repositories are not anonymously or publicly accessible"
+	PASSED for resource: module.ci.google_artifact_registry_repository_iam_member.deployer_read["staging"]
+	File: /modules/ci/main.tf:108-115
+	Calling File: /environments/shared/main.tf:11-20
+Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_43: "Ensure KMS encryption keys are rotated within a period of 90 days"
@@ -112,43 +140,23 @@ Check: CKV_GCP_112: "Ensure KMS policy should not allow public access"
 	File: /modules/kubernetes/iam.tf:45-49
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/stackdriver.resourceMetadata.writer"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
-	File: /modules/kubernetes/iam.tf:12-24
-	Calling File: /environments/staging/main.tf:19-41
-Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
@@ -172,23 +180,43 @@ Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
-	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/logging.logWriter"]
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/monitoring.metricWriter"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+Check: CKV_GCP_46: "Ensure Default Service account is not used at a project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+Check: CKV_GCP_42: "Ensure that Service Account has no Admin privileges"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+Check: CKV_GCP_41: "Ensure that IAM users are not assigned the Service Account User or Service Account Token Creator roles at project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+Check: CKV_GCP_49: "Ensure roles do not impersonate or manage Service Accounts used at project level"
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
+	File: /modules/kubernetes/iam.tf:12-24
+	Calling File: /environments/staging/main.tf:19-41
+Check: CKV_GCP_117: "Ensure basic roles are not used at project level."
+	PASSED for resource: module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"]
 	File: /modules/kubernetes/iam.tf:12-24
 	Calling File: /environments/staging/main.tf:19-41
 Check: CKV_GCP_64: "Ensure clusters are created with Private Nodes"
@@ -581,27 +609,27 @@ Check: CKV2_GCP_12: "Ensure GCP compute firewall ingress does not allow unrestri
 Check: CKV2_GCP_8: "Ensure that Cloud KMS Key Rings are not anonymously or publicly accessible"
 	PASSED for resource: module.kubernetes.google_kms_key_ring.gke
 	File: /modules/kubernetes/iam.tf:32-36
-Check: CKV2_GCP_19: "Ensure GCP Kubernetes engine clusters have 'alpha cluster' feature disabled"
-	PASSED for resource: module.kubernetes.google_container_cluster.this
-	File: /modules/kubernetes/main.tf:16-138
 Check: CKV2_GCP_18: "Ensure GCP network defines a firewall and does not use the default firewall"
 	PASSED for resource: module.network.google_compute_network.vpc
 	File: /modules/network/main.tf:10-15
+Check: CKV2_GCP_19: "Ensure GCP Kubernetes engine clusters have 'alpha cluster' feature disabled"
+	PASSED for resource: module.kubernetes.google_container_cluster.this
+	File: /modules/kubernetes/main.tf:16-138
 Check: CKV_GCP_125: "Ensure GCP GitHub Actions OIDC trust policy is configured securely"
 	SKIPPED for resource: module.ci.google_iam_workload_identity_pool_provider.github
-	Suppress comment: checkov ждёт assertion.sub == одно значение, но у джобов с GitHub Environment sub другой; ограничиваю репозиторием и веткой main
-	File: /modules/ci/main.tf:17-36
-	Calling File: /environments/shared/main.tf:11-19
+	Suppress comment: checkov ждёт assertion.sub == одно значение, но sub разный у PR, main и environment; ограничиваю id репозитория, а аккаунты делю по subject
+	File: /modules/ci/main.tf:17-43
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_62: "Bucket should log access"
 	SKIPPED for resource: module.ci.google_storage_bucket.build_sources
 	Suppress comment: временные архивы исходников сборки, журнал доступа не нужен
-	File: /modules/ci/main.tf:80-98
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:124-142
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_78: "Ensure Cloud storage has versioning enabled"
 	SKIPPED for resource: module.ci.google_storage_bucket.build_sources
 	Suppress comment: архивы удаляются через 7 дней, версии не нужны
-	File: /modules/ci/main.tf:80-98
-	Calling File: /environments/shared/main.tf:11-19
+	File: /modules/ci/main.tf:124-142
+	Calling File: /environments/shared/main.tf:11-20
 Check: CKV_GCP_82: "Ensure KMS keys are protected from deletion"
 	SKIPPED for resource: module.kubernetes.google_kms_crypto_key.secrets
 	Suppress comment: кластеры пересоздаются через destroy, prevent_destroy бы это сломал; версии ключа GCP и так удаляет только через 30 дней

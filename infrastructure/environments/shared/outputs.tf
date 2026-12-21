@@ -10,6 +10,10 @@ output "ci_service_account" {
   value = module.ci.service_account
 }
 
+output "deployer_service_accounts" {
+  value = module.ci.deployer_service_accounts
+}
+
 output "workload_identity_provider" {
   value = module.ci.workload_identity_provider
 }

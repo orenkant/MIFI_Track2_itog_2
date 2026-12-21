@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1
+# checkov:skip=CKV_DOCKER_7:model-${MODEL_SOURCE} - стадия этого файла, не внешний образ
 
 # откуда брать модель: dvc - из remote в GCS (нужен ключ GCP),
 # local - из контекста сборки после dvc repro на данных с Kaggle
@@ -53,7 +54,8 @@ COPY --from=model /src/${MODEL_FILE} models/nn/pipeline.onnx
 
 ARG MODEL_VERSION=mlp-v1
 ARG GIT_SHA=unknown
-ENV MODEL_VERSION=$MODEL_VERSION
+# по revision в /ready CI видит, на какую версию попал запрос
+ENV MODEL_VERSION=$MODEL_VERSION APP_REVISION=$GIT_SHA
 LABEL org.opencontainers.image.title="credit-scoring-api" \
       org.opencontainers.image.revision=$GIT_SHA \
       model.version=$MODEL_VERSION

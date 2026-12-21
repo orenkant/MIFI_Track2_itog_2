@@ -38,6 +38,7 @@ def client(model_files, monkeypatch):
     monkeypatch.setenv("MODEL_PATH", str(model_path))
     monkeypatch.setenv("META_PATH", str(meta_path))
     monkeypatch.setenv("MODEL_VERSION", "test-v1")
+    monkeypatch.setenv("APP_REVISION", "abc123")
     with TestClient(app) as c:
         yield c
 
@@ -56,6 +57,7 @@ def test_ready(client):
     assert body["threshold"] == THRESHOLD
     assert body["model_version"] == "test-v1"
     assert len(body["model_md5"]) == 32
+    assert body["revision"] == "abc123"
 
 
 def test_predict(client):

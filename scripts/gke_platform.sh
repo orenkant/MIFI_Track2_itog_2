@@ -34,4 +34,10 @@ kubectl -n gateway patch gateway public --type merge \
   -p "{\"spec\":{\"addresses\":[{\"type\":\"IPAddress\",\"value\":\"${GATEWAY_IP}\"}]}}"
 kubectl -n gateway wait --for=condition=Programmed gateway/public --timeout=300s
 
+# namespace приложения и права CI в нём (аккаунт деплоя из окружения shared)
+NS="$(terraform -chdir="$TF_DIR" output -raw app_namespace)"
+DEPLOYER="github-deploy-${ENV}@${PROJECT_ID:-credit-scoring-mlops}.iam.gserviceaccount.com"
+sed -e "s/__NS__/${NS}/g" -e "s/__DEPLOYER__/${DEPLOYER}/g" \
+  deployment/kubernetes/platform/ci-rbac.yaml | kubectl apply -f -
+
 echo "Gateway готов: http://${GATEWAY_IP}/"

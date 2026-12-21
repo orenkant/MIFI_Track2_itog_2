@@ -9,22 +9,53 @@ spec:
   parentRefs:
     - name: public
       namespace: gateway
+  # Canary: веса меняет scripts/canary_release.sh, вне релиза весь трафик на stable.
+  # Заголовок x-canary: always|never ведёт строго на одну версию, по нему CI
+  # сравнивает их между собой. Правила с заголовком приоритетнее общего
   rules:
     - matches:
         - path:
             type: PathPrefix
             value: /api/
-      filters:
+          headers:
+            - name: x-canary
+              value: always
+      filters: &rewrite
         - type: URLRewrite
           urlRewrite:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
       backendRefs:
+        - name: credit-scoring-api-canary
+          port: 8000
+      timeouts: &timeouts
+        request: 10s
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/
+          headers:
+            - name: x-canary
+              value: never
+      filters: *rewrite
+      backendRefs:
         - name: credit-scoring-api
           port: 8000
-      timeouts:
-        request: 10s
+      timeouts: *timeouts
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/
+      filters: *rewrite
+      backendRefs:
+        - name: credit-scoring-api
+          port: 8000
+          weight: 100
+        - name: credit-scoring-api-canary
+          port: 8000
+          weight: 0
+      timeouts: *timeouts
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

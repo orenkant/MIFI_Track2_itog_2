@@ -11,9 +11,10 @@ module "storage" {
 module "ci" {
   source = "../../modules/ci"
 
-  project_id        = var.project_id
-  region            = var.region
-  github_repository = var.github_repository
-  registry_id       = module.storage.registry_id
-  dvc_bucket        = module.storage.dvc_bucket
+  project_id           = var.project_id
+  region               = var.region
+  github_repository    = var.github_repository
+  github_repository_id = var.github_repository_id
+  registry_id          = module.storage.registry_id
+  dvc_bucket           = module.storage.dvc_bucket
 }

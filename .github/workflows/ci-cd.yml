@@ -1,56 +1,368 @@
-name: CI
+# build -> test -> deploy -> monitor.
+# PR: проверки кода, сканеры, сборка образов, Trivy и e2e в kind.
+# main: то же, плюс пуш образов, canary в staging и, после подтверждения, в production.
+name: CI/CD
 
 on:
-  push:
   pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# новый пуш в PR отменяет старый прогон, в main прогоны идут по очереди
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PROJECT_ID: credit-scoring-mlops
+  REGISTRY: us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring
+  WIF_PROVIDER: projects/840048684354/locations/global/workloadIdentityPools/github/providers/github
+  PYTHON_VERSION: "3.14"
 
 jobs:
   lint:
-    name: Линтинг (flake8, black)
+    name: Линтеры
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install flake8==7.5.0 black==26.10.1
+      - name: flake8 и black
+        run: |
+          flake8 src tests frontend scripts loadtest
+          black --check --diff src tests frontend scripts loadtest
+      - name: shellcheck
+        run: shellcheck scripts/*.sh infrastructure/scripts/*.sh
 
-      - name: Установка линтеров
-        run: pip install flake8==7.5.0 black==26.10.1
-
-      - name: flake8
-        run: flake8 src tests
-
-      - name: black
-        run: black --check --diff src tests
+  terraform:
+    name: Terraform fmt и validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+      - run: terraform -chdir=infrastructure fmt -check -recursive
+      - name: validate
+        run: |
+          for env in shared staging production; do
+            terraform -chdir="infrastructure/environments/$env" init -backend=false -input=false >/dev/null
+            terraform -chdir="infrastructure/environments/$env" validate
+          done
 
   test:
-    name: Валидация данных и тесты
+    name: Тесты и валидация данных
     runs-on: ubuntu-latest
-    needs: lint
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: requirements*.txt
-
-      - name: Установка зависимостей
-        run: pip install -r requirements-dev.txt
-
-      # полный датасет хранится в DVC, в репозитории лежит выборка из 1000 строк
-      - name: Валидация данных (Great Expectations)
+          cache-dependency-path: |
+            requirements*.txt
+            frontend/requirements.txt
+      - run: pip install -r requirements-dev.txt
+      # полный датасет в DVC, в репозитории выборка из 1000 строк
+      - name: Great Expectations
         run: python -m src.data.validation tests/data/sample.csv --report reports/ci_validation_report.json
-
-      - name: Unit-тесты (pytest)
+      - name: pytest
         run: pytest -v
-
-      - name: Отчёт валидации
-        if: always()
-        uses: actions/upload-artifact@v7
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: validation-report
           path: reports/ci_validation_report.json
           if-no-files-found: ignore
+
+  security:
+    name: Сканеры кода, зависимостей и конфигов
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install bandit==1.9.4 pip-audit==2.10.1
+      - name: Bandit (код)
+        run: bandit -r src frontend scripts loadtest -ll
+      # зависимости образов и обучения; инструменты разработки (dvc, линтеры) в образы не идут
+      - name: pip-audit (зависимости)
+        run: pip-audit -r requirements.txt -r frontend/requirements.txt -r deployment/docker/requirements-benchmark.txt
+      # манифесты проверяю после kustomize: так видно ровно то, что уйдёт в кластер
+      - name: Рендер манифестов
+        run: |
+          mkdir -p "$RUNNER_TEMP/k8s"
+          for env in staging production; do
+            cp "deployment/kubernetes/overlays/$env/secrets.env.example" "deployment/kubernetes/overlays/$env/secrets.env"
+            kubectl kustomize "deployment/kubernetes/overlays/$env" > "$RUNNER_TEMP/k8s/$env.yaml"
+          done
+          cp deployment/kubernetes/platform/*.yaml "$RUNNER_TEMP/k8s/"
+      - name: checkov (Terraform, Kubernetes, Dockerfile)
+        run: |
+          docker run --rm -e BC_SKIP_MAPPING=TRUE \
+            -v "$PWD:/repo" -v "$RUNNER_TEMP/k8s:/k8s" bridgecrew/checkov:3.4.15 \
+            -d /repo/infrastructure -d /k8s -d /repo/deployment/docker \
+            --framework terraform kubernetes dockerfile --skip-path .terraform --compact --quiet
+
+  build:
+    name: Сборка образов
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: github-ci@${{ env.PROJECT_ID }}.iam.gserviceaccount.com
+      # модель беру из DVC на раннере, в образ она идёт как MODEL_SOURCE=local
+      - name: dvc pull модели
+        run: |
+          pip install dvc==3.67.1 dvc-gs==3.1.0
+          dvc pull models/nn/pipeline.onnx
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deployment/docker/api.Dockerfile
+          build-args: |
+            MODEL_SOURCE=local
+            GIT_SHA=${{ github.sha }}
+          tags: credit-scoring-api:dev
+          load: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deployment/docker/frontend.Dockerfile
+          build-args: GIT_SHA=${{ github.sha }}
+          tags: credit-scoring-frontend:dev
+          load: true
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+      - name: Размер образов
+        run: docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep credit-scoring | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: docker save credit-scoring-api:dev credit-scoring-frontend:dev | gzip > images.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images
+          path: images.tar.gz
+          retention-days: 3
+
+  scan-images:
+    name: Trivy
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: [credit-scoring-api, credit-scoring-frontend]
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+      - run: gunzip -c images.tar.gz | docker load
+      # падаю на HIGH и CRITICAL, для которых уже есть исправление
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.71.0
+          image-ref: ${{ matrix.image }}:dev
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+  e2e:
+    name: E2E в kind (деплой и canary)
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      NS: credit-scoring-local
+      API_KEY: local-dev-key
+      BASE_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+      - run: gunzip -c images.tar.gz | docker load
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          config: deployment/kind/cluster.yaml
+          cluster_name: credit-scoring
+      - name: Istio, Gateway и приложение
+        run: SKIP_BUILD=1 scripts/kind_up.sh
+      # дальше действую от имени пользователя с теми же правами RBAC, что у CI в GKE
+      - name: Права CI
+        run: |
+          sed -e "s/__NS__/$NS/g" -e "s/__DEPLOYER__/ci@example.com/g" \
+            deployment/kubernetes/platform/ci-rbac.yaml | kubectl apply -f -
+          kubectl config view --raw --minify > "$RUNNER_TEMP/ci-kubeconfig"
+          sed -i 's/^  user:$/  user:\n    as: ci@example.com/' "$RUNNER_TEMP/ci-kubeconfig"
+          kubectl -n gateway port-forward svc/public-istio 8080:80 >/dev/null 2>&1 &
+      - name: Smoke
+        run: python3 scripts/release_check.py --url "$BASE_URL" --api-key "$API_KEY" --requests 100 --title "Smoke в kind"
+      - name: Canary
+        env:
+          KUBECONFIG: ${{ runner.temp }}/ci-kubeconfig
+          REVISION: ${{ github.sha }}
+          CANARY_STEPS: "50"
+          CHECK_ROUNDS: "1"
+          MONITOR_ROUNDS: "1"
+          MAX_P95_MS: "1000"
+        run: |
+          docker tag credit-scoring-api:dev credit-scoring-api:canary
+          kind load docker-image credit-scoring-api:canary --name credit-scoring
+          scripts/render_release.sh local credit-scoring-api:canary credit-scoring-frontend:dev > "$RUNNER_TEMP/release.yaml"
+          scripts/canary_release.sh "$RUNNER_TEMP/release.yaml"
+      - name: Состояние кластера
+        if: failure()
+        run: |
+          kubectl -n "$NS" get pods,deploy,svc,httproute -o wide
+          kubectl -n "$NS" get events --sort-by=.lastTimestamp | tail -30
+          kubectl -n "$NS" logs -l app=credit-scoring-api --tail=50 --all-containers
+
+  push-images:
+    name: Пуш образов
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [lint, terraform, test, security, scan-images, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      api_image: ${{ steps.push.outputs.api_image }}
+      frontend_image: ${{ steps.push.outputs.frontend_image }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+      - run: gunzip -c images.tar.gz | docker load
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: github-ci@${{ env.PROJECT_ID }}.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      # тег - sha коммита, деплой дальше идёт по digest: в кластер попадает ровно проверенный образ
+      - id: push
+        run: |
+          gcloud auth configure-docker "${REGISTRY%%/*}" --quiet
+          for name in api frontend; do
+            docker tag "credit-scoring-$name:dev" "$REGISTRY/$name:$GITHUB_SHA"
+            docker push "$REGISTRY/$name:$GITHUB_SHA"
+            digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$REGISTRY/$name:$GITHUB_SHA")"
+            echo "${name}_image=$digest" >> "$GITHUB_OUTPUT"
+            echo "$name: \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  deploy-staging:
+    name: Staging (canary 50%)
+    needs: push-images
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ steps.gke.outputs.gateway_url }}
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      deployed: ${{ steps.gke.outputs.available }}
+    env:
+      ENV_NAME: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: gke
+        uses: ./.github/actions/gke-connect
+        with:
+          environment: staging
+          project_id: ${{ env.PROJECT_ID }}
+          wif_provider: ${{ env.WIF_PROVIDER }}
+      - name: Манифест релиза
+        if: steps.gke.outputs.available == 'true'
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          [[ -n "$API_KEY" ]] || { echo "::error::Нет секрета API_KEY в окружении $ENV_NAME"; exit 1; }
+          printf 'API_KEY=%s\n' "$API_KEY" > "deployment/kubernetes/overlays/$ENV_NAME/secrets.env"
+          scripts/render_release.sh "$ENV_NAME" \
+            "${{ needs.push-images.outputs.api_image }}" \
+            "${{ needs.push-images.outputs.frontend_image }}" > "$RUNNER_TEMP/release.yaml"
+      - name: Canary, promote и мониторинг
+        if: steps.gke.outputs.available == 'true'
+        env:
+          BASE_URL: ${{ steps.gke.outputs.gateway_url }}
+          API_KEY: ${{ secrets.API_KEY }}
+          REVISION: ${{ github.sha }}
+          CANARY_STEPS: "50"
+        run: scripts/canary_release.sh "$RUNNER_TEMP/release.yaml"
+      - name: Состояние namespace
+        if: failure() && steps.gke.outputs.available == 'true'
+        run: |
+          kubectl -n "credit-scoring-$ENV_NAME" get pods,deploy,httproute -o wide
+          kubectl -n "credit-scoring-$ENV_NAME" get events --sort-by=.lastTimestamp | tail -30
+
+  deploy-production:
+    name: Production (canary 10% -> 50% -> 100%)
+    needs: [push-images, deploy-staging]
+    if: needs.deploy-staging.outputs.deployed == 'true'
+    runs-on: ubuntu-latest
+    # в настройках окружения production: подтверждение вручную, только ветка main
+    environment:
+      name: production
+      url: ${{ steps.gke.outputs.gateway_url }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ENV_NAME: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: gke
+        uses: ./.github/actions/gke-connect
+        with:
+          environment: production
+          project_id: ${{ env.PROJECT_ID }}
+          wif_provider: ${{ env.WIF_PROVIDER }}
+      - name: Манифест релиза
+        if: steps.gke.outputs.available == 'true'
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          [[ -n "$API_KEY" ]] || { echo "::error::Нет секрета API_KEY в окружении $ENV_NAME"; exit 1; }
+          printf 'API_KEY=%s\n' "$API_KEY" > "deployment/kubernetes/overlays/$ENV_NAME/secrets.env"
+          scripts/render_release.sh "$ENV_NAME" \
+            "${{ needs.push-images.outputs.api_image }}" \
+            "${{ needs.push-images.outputs.frontend_image }}" > "$RUNNER_TEMP/release.yaml"
+      - name: Canary, promote и мониторинг
+        if: steps.gke.outputs.available == 'true'
+        env:
+          BASE_URL: ${{ steps.gke.outputs.gateway_url }}
+          API_KEY: ${{ secrets.API_KEY }}
+          REVISION: ${{ github.sha }}
+          CANARY_STEPS: "10 50"
+          CHECK_ROUNDS: "3"
+          MONITOR_ROUNDS: "6"
+        run: scripts/canary_release.sh "$RUNNER_TEMP/release.yaml"
+      - name: Состояние namespace
+        if: failure() && steps.gke.outputs.available == 'true'
+        run: |
+          kubectl -n "credit-scoring-$ENV_NAME" get pods,deploy,httproute -o wide
+          kubectl -n "credit-scoring-$ENV_NAME" get events --sort-by=.lastTimestamp | tail -30

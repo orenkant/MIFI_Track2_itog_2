@@ -1,0 +1,67 @@
+name: Подключение к GKE
+description: Вход в GCP аккаунтом деплоя окружения, kubeconfig через DNS-эндпоинт, адрес Gateway
+
+inputs:
+  environment:
+    description: staging или production
+    required: true
+  project_id:
+    required: true
+  wif_provider:
+    required: true
+
+outputs:
+  available:
+    description: true, если кластер окружения запущен
+    value: ${{ steps.cluster.outputs.available }}
+  gateway_url:
+    description: http://<IP Gateway>
+    value: ${{ steps.gateway.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - id: cfg
+      shell: bash
+      run: |
+        case "${{ inputs.environment }}" in
+          staging)    echo "cluster=cs-staging-gke" >> "$GITHUB_OUTPUT"; echo "location=us-central1-a" >> "$GITHUB_OUTPUT" ;;
+          production) echo "cluster=cs-prod-gke" >> "$GITHUB_OUTPUT"; echo "location=us-central1" >> "$GITHUB_OUTPUT" ;;
+          *) echo "::error::Неизвестное окружение ${{ inputs.environment }}"; exit 1 ;;
+        esac
+
+    - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+      with:
+        workload_identity_provider: ${{ inputs.wif_provider }}
+        service_account: github-deploy-${{ inputs.environment }}@${{ inputs.project_id }}.iam.gserviceaccount.com
+
+    - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+    # кластеры я поднимаю только на время работы, без них деплой пропускается
+    - id: cluster
+      shell: bash
+      run: |
+        status="$(gcloud container clusters list --project "${{ inputs.project_id }}" \
+          --filter="name=${{ steps.cfg.outputs.cluster }}" --format='value(status)')"
+        if [[ "$status" == "RUNNING" ]]; then
+          echo "available=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "available=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::Кластер ${{ steps.cfg.outputs.cluster }} не запущен (${status:-нет}), деплой в ${{ inputs.environment }} пропущен"
+          echo "Кластер ${{ inputs.environment }} не запущен, деплой пропущен." >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - if: steps.cluster.outputs.available == 'true'
+      uses: google-github-actions/get-gke-credentials@3da1e46a907576cefaa90c484278bb5b259dd395 # v3.0.0
+      with:
+        cluster_name: ${{ steps.cfg.outputs.cluster }}
+        location: ${{ steps.cfg.outputs.location }}
+        project_id: ${{ inputs.project_id }}
+        use_dns_based_endpoint: true
+
+    - id: gateway
+      if: steps.cluster.outputs.available == 'true'
+      shell: bash
+      run: |
+        ip="$(kubectl -n gateway get gateway public -o jsonpath='{.status.addresses[0].value}')"
+        echo "url=http://${ip}" >> "$GITHUB_OUTPUT"

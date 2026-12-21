@@ -53,9 +53,9 @@ Production regional: если откажет зона, control plane и узлы
 
 Secrets в etcd шифруются ключом Cloud KMS, ключ ротируется раз в 90 дней. У узлов и у обучения свои сервисные аккаунты с минимальными правами, поды получают их через Workload Identity без ключей. API и frontend в GCP не ходят, поэтому аккаунта GCP у них нет.
 
-GitHub Actions принимается только из этого репозитория и только из ветки `main`. Email для алертов и платёжный аккаунт в репозиторий не попадают, они передаются через `TF_VAR_notification_email` и `TF_VAR_billing_account`.
+Токены GitHub Actions принимаются только из этого репозитория (проверяю и имя, и числовой id: имя можно занять после удаления репозитория) и только из ветки `main` или PR в неё. Образы собирает аккаунт `github-ci`, ему доступны только реестр и чтение DVC. Деплоят отдельные аккаунты `github-deploy-staging` и `github-deploy-production`, каждый доступен только джобам своего GitHub Environment. В IAM у них только подключение к кластеру, права внутри выдаёт RBAC в namespace приложения (`deployment/kubernetes/platform/ci-rbac.yaml`). Email для алертов и платёжный аккаунт в репозиторий не попадают, они передаются через `TF_VAR_notification_email` и `TF_VAR_billing_account`.
 
-Проверка через checkov 3.4.15: 146 проверок пройдено, 0 провалено, 18 пропущено. Причина каждого пропуска записана в коде рядом с ресурсом. Отчёт лежит в `docs/terraform/checkov.txt`.
+Проверка через checkov 3.4.15: 153 проверки пройдено, 0 провалено, 18 пропущено. Причина каждого пропуска записана в коде рядом с ресурсом. Отчёт лежит в `docs/terraform/checkov.txt`.
 
 ## Запуск
 
@@ -85,4 +85,4 @@ cd ../../.. && ./scripts/gke_platform.sh staging
 
 Скрипт удаляет namespace приложения вместе с балансировщиками и дисками, которые создаёт Kubernetes в обход Terraform. У production он на время снимает защиту от удаления. После `destroy` скрипт показывает, что в проекте не осталось ВМ, дисков и IP.
 
-Логи `terraform plan` для всех окружений и `apply` для shared лежат в `docs/terraform/`.
+Логи `terraform plan` для всех окружений и `apply` для shared лежат в `docs/terraform/`. Последний apply shared (`apply_shared_ci.txt`) разделил аккаунты CI на сборку и деплой.

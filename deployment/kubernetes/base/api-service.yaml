@@ -8,6 +8,24 @@ spec:
   type: ClusterIP
   selector:
     app: credit-scoring-api
+    track: stable
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+# поды canary появляются только на время релиза, в остальное время у сервиса нет эндпоинтов
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit-scoring-api-canary
+  labels:
+    app: credit-scoring-api
+spec:
+  type: ClusterIP
+  selector:
+    app: credit-scoring-api
+    track: canary
   ports:
     - name: http
       port: 8000

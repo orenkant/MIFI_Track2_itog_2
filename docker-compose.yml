@@ -10,6 +10,7 @@ services:
       dockerfile: deployment/docker/api.Dockerfile
       args:
         MODEL_SOURCE: ${MODEL_SOURCE:-dvc}
+        GIT_SHA: ${GIT_SHA:-dev}
       secrets:
         - gcp_credentials
     ports:

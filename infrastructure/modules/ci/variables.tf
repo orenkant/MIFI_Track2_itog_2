@@ -11,6 +11,11 @@ variable "github_repository" {
   type        = string
 }
 
+variable "github_repository_id" {
+  description = "Числовой id репозитория из api.github.com/repos/<owner>/<name>"
+  type        = string
+}
+
 variable "pool_id" {
   description = "После удаления pool 30 дней числится удалённым, для пересоздания нужен другой id"
   type        = string

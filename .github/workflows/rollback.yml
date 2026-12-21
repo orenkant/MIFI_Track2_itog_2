@@ -1,0 +1,69 @@
+# Ручной откат: на прошлую ревизию Deployment или на образ конкретного коммита.
+# Автоматический откат при неудачном canary делает сам scripts/canary_release.sh.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Окружение
+        type: choice
+        options: [staging, production]
+        required: true
+      sha:
+        description: sha коммита, на образ которого откатиться (пусто - прошлая ревизия)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: credit-scoring-mlops
+  REGISTRY: us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring
+  WIF_PROVIDER: projects/840048684354/locations/global/workloadIdentityPools/github/providers/github
+
+jobs:
+  rollback:
+    name: Откат ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      ENV_NAME: ${{ inputs.environment }}
+      TARGET_SHA: ${{ inputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: gke
+        uses: ./.github/actions/gke-connect
+        with:
+          environment: ${{ inputs.environment }}
+          project_id: ${{ env.PROJECT_ID }}
+          wif_provider: ${{ env.WIF_PROVIDER }}
+      - if: steps.gke.outputs.available != 'true'
+        run: |
+          echo "::error::Кластер $ENV_NAME не запущен"
+          exit 1
+      # образ ищу в реестре по тегу-sha и беру его digest
+      - name: Манифест с образом коммита
+        if: inputs.sha != ''
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Нужен полный sha коммита"; exit 1; }
+          for name in api frontend; do
+            digest="$(gcloud artifacts docker images describe "$REGISTRY/$name:$TARGET_SHA" \
+              --format='value(image_summary.digest)')"
+            echo "${name}_image=$REGISTRY/$name@$digest" >> "$GITHUB_ENV"
+          done
+          printf 'API_KEY=%s\n' "$API_KEY" > "deployment/kubernetes/overlays/$ENV_NAME/secrets.env"
+          scripts/render_release.sh "$ENV_NAME" "$api_image" "$frontend_image" > "$RUNNER_TEMP/release.yaml"
+          echo "MANIFEST=$RUNNER_TEMP/release.yaml" >> "$GITHUB_ENV"
+      - name: Откат
+        env:
+          BASE_URL: ${{ steps.gke.outputs.gateway_url }}
+          API_KEY: ${{ secrets.API_KEY }}
+        run: scripts/rollback.sh "credit-scoring-$ENV_NAME" ${MANIFEST:+"$MANIFEST"}

@@ -1,4 +1,6 @@
 # syntax=docker/dockerfile:1
+# checkov:skip=CKV_DOCKER_2:разовый Job бенчмарка, HEALTHCHECK не нужен
+# checkov:skip=CKV_DOCKER_7:deps-${VARIANT} и data-${DATA_SOURCE} - стадии этого файла, не внешние образы
 # Образ для бенчмарка инференса на инстансах GKE (этап 1).
 # VARIANT=cpu - узлы e2/n2 и kind, VARIANT=gpu - узел с T4 (CUDA 13).
 ARG VARIANT=cpu
