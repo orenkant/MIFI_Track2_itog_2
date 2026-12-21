@@ -27,6 +27,7 @@ env:
 jobs:
   lint:
     name: Линтеры
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,6 +44,7 @@ jobs:
 
   terraform:
     name: Terraform fmt и validate
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,6 +61,7 @@ jobs:
 
   test:
     name: Тесты и валидация данных
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,6 +87,7 @@ jobs:
 
   security:
     name: Сканеры кода, зависимостей и конфигов
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -114,6 +118,7 @@ jobs:
 
   build:
     name: Сборка образов
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -165,6 +170,7 @@ jobs:
   scan-images:
     name: Trivy
     needs: build
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -187,6 +193,7 @@ jobs:
   e2e:
     name: E2E в kind (деплой и canary)
     needs: build
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     env:
       NS: credit-scoring-local
@@ -211,33 +218,36 @@ jobs:
             deployment/kubernetes/platform/ci-rbac.yaml | kubectl apply -f -
           kubectl config view --raw --minify > "$RUNNER_TEMP/ci-kubeconfig"
           sed -i 's/^  user:$/  user:\n    as: ci@example.com/' "$RUNNER_TEMP/ci-kubeconfig"
-          kubectl -n gateway port-forward svc/public-istio 8080:80 >/dev/null 2>&1 &
-      - name: Smoke
-        run: python3 scripts/release_check.py --url "$BASE_URL" --api-key "$API_KEY" --requests 100 --title "Smoke в kind"
-      - name: Canary
+      # port-forward живёт только внутри шага, поэтому smoke и canary в одном шаге
+      - name: Smoke и canary
         env:
-          KUBECONFIG: ${{ runner.temp }}/ci-kubeconfig
           REVISION: ${{ github.sha }}
           CANARY_STEPS: "50"
           CHECK_ROUNDS: "1"
           MONITOR_ROUNDS: "1"
           MAX_P95_MS: "1000"
         run: |
+          kubectl -n gateway port-forward svc/public-istio 8080:80 >"$RUNNER_TEMP/port-forward.log" 2>&1 &
+          for _ in $(seq 1 30); do curl -sf "$BASE_URL/api/health" >/dev/null && break; sleep 2; done
+          python3 scripts/release_check.py --url "$BASE_URL" --api-key "$API_KEY" --requests 100 --title "Smoke в kind"
+
           docker tag credit-scoring-api:dev credit-scoring-api:canary
           kind load docker-image credit-scoring-api:canary --name credit-scoring
           scripts/render_release.sh local credit-scoring-api:canary credit-scoring-frontend:dev > "$RUNNER_TEMP/release.yaml"
-          scripts/canary_release.sh "$RUNNER_TEMP/release.yaml"
+          KUBECONFIG="$RUNNER_TEMP/ci-kubeconfig" scripts/canary_release.sh "$RUNNER_TEMP/release.yaml"
       - name: Состояние кластера
         if: failure()
         run: |
           kubectl -n "$NS" get pods,deploy,svc,httproute -o wide
           kubectl -n "$NS" get events --sort-by=.lastTimestamp | tail -30
           kubectl -n "$NS" logs -l app=credit-scoring-api --tail=50 --all-containers
+          cat "$RUNNER_TEMP/port-forward.log" || true
 
   push-images:
     name: Пуш образов
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [lint, terraform, test, security, scan-images, e2e]
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -270,6 +280,7 @@ jobs:
   deploy-staging:
     name: Staging (canary 50%)
     needs: push-images
+    timeout-minutes: 40
     runs-on: ubuntu-latest
     environment:
       name: staging
@@ -320,6 +331,7 @@ jobs:
     name: Production (canary 10% -> 50% -> 100%)
     needs: [push-images, deploy-staging]
     if: needs.deploy-staging.outputs.deployed == 'true'
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     # в настройках окружения production: подтверждение вручную, только ветка main
     environment:

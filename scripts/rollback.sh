@@ -44,7 +44,7 @@ k rollout status "deployment/$API" --timeout=600s
 k rollout status "deployment/$FRONTEND" --timeout=300s
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-    printf 'Откат %s\n\napi: `%s`\n\nfrontend: `%s`\n\n' "$NS" "$API_IMAGE" "$FRONTEND_IMAGE" >>"$GITHUB_STEP_SUMMARY"
+    printf "Откат %s\n\napi: \`%s\`\n\nfrontend: \`%s\`\n\n" "$NS" "$API_IMAGE" "$FRONTEND_IMAGE" >>"$GITHUB_STEP_SUMMARY"
 fi
 if [[ -n "${BASE_URL:-}" ]]; then
     python3 scripts/release_check.py --url "$BASE_URL" --api-key "${API_KEY:-}" \

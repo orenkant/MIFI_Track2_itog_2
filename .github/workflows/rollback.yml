@@ -28,6 +28,7 @@ jobs:
   rollback:
     name: Откат ${{ inputs.environment }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: ${{ inputs.environment }}
     concurrency:
       group: deploy-${{ inputs.environment }}
