@@ -44,10 +44,14 @@ resource "google_iam_workload_identity_pool_provider" "github" {
 
 locals {
   pool = google_iam_workload_identity_pool.github.name
-  # sub у джобов с environment: repo:<owner>/<name>:environment:<env>
+  # у репозиториев, созданных после 15.07.2026, sub в неизменяемом формате:
+  # repo:<owner>@<owner_id>/<name>@<repo_id>:environment:<env>
+  owner      = split("/", var.github_repository)[0]
+  repo       = split("/", var.github_repository)[1]
+  sub_prefix = "repo:${local.owner}@${var.github_owner_id}/${local.repo}@${var.github_repository_id}"
   deployers = {
-    staging    = "principal://iam.googleapis.com/${local.pool}/subject/repo:${var.github_repository}:environment:staging"
-    production = "principal://iam.googleapis.com/${local.pool}/subject/repo:${var.github_repository}:environment:production"
+    for env in ["staging", "production"] :
+    env => "principal://iam.googleapis.com/${local.pool}/subject/${local.sub_prefix}:environment:${env}"
   }
 }
 

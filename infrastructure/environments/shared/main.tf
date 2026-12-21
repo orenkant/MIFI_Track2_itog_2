@@ -15,6 +15,7 @@ module "ci" {
   region               = var.region
   github_repository    = var.github_repository
   github_repository_id = var.github_repository_id
+  github_owner_id      = var.github_owner_id
   registry_id          = module.storage.registry_id
   dvc_bucket           = module.storage.dvc_bucket
 }

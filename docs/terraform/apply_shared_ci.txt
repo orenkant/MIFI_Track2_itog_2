@@ -266,3 +266,75 @@ deployer_service_accounts = {
 dvc_remote_url = "gs://credit-scoring-mlops-dvc"
 registry_url = "us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring"
 workload_identity_provider = "projects/840048684354/locations/global/workloadIdentityPools/github/providers/github"
+
+# третий apply: subject аккаунтов деплоя в неизменяемом формате GitHub (с id владельца и репозитория)
+module.ci.google_service_account.cloud_build: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_iam_workload_identity_pool.github: Refreshing state... [id=projects/credit-scoring-mlops/locations/global/workloadIdentityPools/github]
+module.ci.google_service_account.ci: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/github-ci@credit-scoring-mlops.iam.gserviceaccount.com]
+module.storage.google_artifact_registry_repository.docker: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/repositories/credit-scoring]
+module.ci.google_storage_bucket.build_sources: Refreshing state... [id=credit-scoring-mlops-cloudbuild]
+module.storage.google_storage_bucket.access_logs: Refreshing state... [id=credit-scoring-mlops-access-logs]
+module.storage.google_storage_bucket.dvc: Refreshing state... [id=credit-scoring-mlops-dvc]
+module.ci.google_project_iam_member.cloud_build_logs: Refreshing state... [id=credit-scoring-mlops/roles/logging.logWriter/serviceAccount:cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_storage_bucket_iam_member.cloud_build_sources: Refreshing state... [id=b/credit-scoring-mlops-cloudbuild/roles/storage.objectViewer/serviceAccount:cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_artifact_registry_repository_iam_member.ci_push: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/repositories/credit-scoring/roles/artifactregistry.writer/serviceAccount:github-ci@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_artifact_registry_repository_iam_member.cloud_build_push: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/repositories/credit-scoring/roles/artifactregistry.writer/serviceAccount:cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_storage_bucket_iam_member.ci_dvc_read: Refreshing state... [id=b/credit-scoring-mlops-dvc/roles/storage.objectViewer/serviceAccount:github-ci@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_storage_bucket_iam_member.cloud_build_dvc_read: Refreshing state... [id=b/credit-scoring-mlops-dvc/roles/storage.objectViewer/serviceAccount:cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_service_account_iam_member.ci_wif: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/github-ci@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principalSet://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/attribute.repository_id/1469046036]
+module.ci.google_iam_workload_identity_pool_provider.github: Refreshing state... [id=projects/credit-scoring-mlops/locations/global/workloadIdentityPools/github/providers/github]
+module.ci.google_service_account.deployer["staging"]: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/github-deploy-staging@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_service_account.deployer["production"]: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/github-deploy-production@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_project_iam_member.deployer_connect["staging"]: Refreshing state... [id=credit-scoring-mlops/roles/container.clusterViewer/serviceAccount:github-deploy-staging@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_project_iam_member.deployer_connect["production"]: Refreshing state... [id=credit-scoring-mlops/roles/container.clusterViewer/serviceAccount:github-deploy-production@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_service_account_iam_member.deployer_wif["production"]: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/github-deploy-production@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant/MIFI_Track2_itog_2:environment:production]
+module.ci.google_artifact_registry_repository_iam_member.deployer_read["staging"]: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/repositories/credit-scoring/roles/artifactregistry.reader/serviceAccount:github-deploy-staging@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_service_account_iam_member.deployer_wif["staging"]: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/github-deploy-staging@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant/MIFI_Track2_itog_2:environment:staging]
+module.ci.google_artifact_registry_repository_iam_member.deployer_read["production"]: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/repositories/credit-scoring/roles/artifactregistry.reader/serviceAccount:github-deploy-production@credit-scoring-mlops.iam.gserviceaccount.com]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # module.ci.google_service_account_iam_member.deployer_wif["production"] must be replaced
+-/+ resource "google_service_account_iam_member" "deployer_wif" {
+      ~ etag               = "BwZjJbLeKYU=" -> (known after apply)
+      ~ id                 = "projects/credit-scoring-mlops/serviceAccounts/github-deploy-production@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant/MIFI_Track2_itog_2:environment:production" -> (known after apply)
+      ~ member             = "principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant/MIFI_Track2_itog_2:environment:production" -> "principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant@223920343/MIFI_Track2_itog_2@1469046036:environment:production" # forces replacement
+        # (2 unchanged attributes hidden)
+    }
+
+  # module.ci.google_service_account_iam_member.deployer_wif["staging"] must be replaced
+-/+ resource "google_service_account_iam_member" "deployer_wif" {
+      ~ etag               = "BwZjJbLe2NI=" -> (known after apply)
+      ~ id                 = "projects/credit-scoring-mlops/serviceAccounts/github-deploy-staging@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant/MIFI_Track2_itog_2:environment:staging" -> (known after apply)
+      ~ member             = "principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant/MIFI_Track2_itog_2:environment:staging" -> "principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant@223920343/MIFI_Track2_itog_2@1469046036:environment:staging" # forces replacement
+        # (2 unchanged attributes hidden)
+    }
+
+Plan: 2 to add, 0 to change, 2 to destroy.
+module.ci.google_service_account_iam_member.deployer_wif["production"]: Destroying... [id=projects/credit-scoring-mlops/serviceAccounts/github-deploy-production@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant/MIFI_Track2_itog_2:environment:production]
+module.ci.google_service_account_iam_member.deployer_wif["staging"]: Destroying... [id=projects/credit-scoring-mlops/serviceAccounts/github-deploy-staging@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant/MIFI_Track2_itog_2:environment:staging]
+module.ci.google_service_account_iam_member.deployer_wif["production"]: Destruction complete after 7s
+module.ci.google_service_account_iam_member.deployer_wif["production"]: Creating...
+module.ci.google_service_account_iam_member.deployer_wif["staging"]: Destruction complete after 7s
+module.ci.google_service_account_iam_member.deployer_wif["staging"]: Creating...
+module.ci.google_service_account_iam_member.deployer_wif["staging"]: Creation complete after 6s [id=projects/credit-scoring-mlops/serviceAccounts/github-deploy-staging@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant@223920343/MIFI_Track2_itog_2@1469046036:environment:staging]
+module.ci.google_service_account_iam_member.deployer_wif["production"]: Creation complete after 6s [id=projects/credit-scoring-mlops/serviceAccounts/github-deploy-production@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principal://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/subject/repo:orenkant@223920343/MIFI_Track2_itog_2@1469046036:environment:production]
+
+Apply complete! Resources: 2 added, 0 changed, 2 destroyed.
+
+Outputs:
+
+build_sources_bucket = "credit-scoring-mlops-cloudbuild"
+ci_service_account = "github-ci@credit-scoring-mlops.iam.gserviceaccount.com"
+cloud_build_service_account = "cloud-build@credit-scoring-mlops.iam.gserviceaccount.com"
+deployer_service_accounts = {
+  "production" = "github-deploy-production@credit-scoring-mlops.iam.gserviceaccount.com"
+  "staging" = "github-deploy-staging@credit-scoring-mlops.iam.gserviceaccount.com"
+}
+dvc_remote_url = "gs://credit-scoring-mlops-dvc"
+registry_url = "us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring"
+workload_identity_provider = "projects/840048684354/locations/global/workloadIdentityPools/github/providers/github"

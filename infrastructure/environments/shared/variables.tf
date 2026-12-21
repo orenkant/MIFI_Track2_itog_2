@@ -14,3 +14,7 @@ variable "github_repository" {
 variable "github_repository_id" {
   type = string
 }
+
+variable "github_owner_id" {
+  type = string
+}
