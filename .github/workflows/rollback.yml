@@ -49,22 +49,23 @@ jobs:
           echo "::error::Кластер $ENV_NAME не запущен"
           exit 1
       # образ ищу в реестре по тегу-sha и беру его digest
-      - name: Манифест с образом коммита
+      - name: Образы коммита
         if: inputs.sha != ''
-        env:
-          API_KEY: ${{ secrets.API_KEY }}
         run: |
-          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Нужен полный sha коммита"; exit 1; }
+          sha="$(tr -d '[:space:]' <<<"$TARGET_SHA")"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Нужен полный sha коммита (40 символов)"; exit 1; }
           for name in api frontend; do
-            digest="$(gcloud artifacts docker images describe "$REGISTRY/$name:$TARGET_SHA" \
+            digest="$(gcloud artifacts docker images describe "$REGISTRY/$name:$sha" \
               --format='value(image_summary.digest)')"
+            [[ -n "$digest" ]] || { echo "::error::Нет образа $name:$sha в реестре"; exit 1; }
             echo "${name}_image=$REGISTRY/$name@$digest" >> "$GITHUB_ENV"
           done
-          printf 'API_KEY=%s\n' "$API_KEY" > "deployment/kubernetes/overlays/$ENV_NAME/secrets.env"
-          scripts/render_release.sh "$ENV_NAME" "$api_image" "$frontend_image" > "$RUNNER_TEMP/release.yaml"
-          echo "MANIFEST=$RUNNER_TEMP/release.yaml" >> "$GITHUB_ENV"
+      # без sha rollback.sh сам берёт образы прошлой ревизии из истории ReplicaSet
       - name: Откат
         env:
           BASE_URL: ${{ steps.gke.outputs.gateway_url }}
           API_KEY: ${{ secrets.API_KEY }}
-        run: scripts/rollback.sh "credit-scoring-$ENV_NAME" ${MANIFEST:+"$MANIFEST"}
+        run: |
+          [[ -n "$API_KEY" ]] || { echo "::error::Нет секрета API_KEY в окружении $ENV_NAME"; exit 1; }
+          printf 'API_KEY=%s\n' "$API_KEY" > "deployment/kubernetes/overlays/$ENV_NAME/secrets.env"
+          scripts/rollback.sh "$ENV_NAME" ${api_image:+"$api_image" "$frontend_image"}
