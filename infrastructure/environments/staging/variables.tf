@@ -73,6 +73,12 @@ variable "enable_gpu_pool" {
   default = true
 }
 
+variable "gpu_zones" {
+  description = "Зоны GPU-пула, во всех должны быть T4"
+  type        = list(string)
+  default     = ["us-central1-a"]
+}
+
 variable "deletion_protection" {
   type    = bool
   default = false

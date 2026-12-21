@@ -11,10 +11,10 @@ variable "location" {
   type        = string
 }
 
-variable "gpu_zone" {
-  description = "Зона GPU-пула, в ней должны быть T4"
-  type        = string
-  default     = "us-central1-a"
+variable "gpu_zones" {
+  description = "Зоны GPU-пула, во всех должны быть T4"
+  type        = list(string)
+  default     = ["us-central1-a"]
 }
 
 variable "name" {

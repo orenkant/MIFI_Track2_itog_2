@@ -207,8 +207,9 @@ resource "google_container_node_pool" "gpu" {
   location = var.location
   cluster  = google_container_cluster.this.name
 
-  # T4 есть не во всех зонах, GPU-узел держу в одной
-  node_locations     = [var.gpu_zone]
+  # spot T4 часто заканчиваются в отдельной зоне (GCE out of resources), поэтому
+  # пул в нескольких зонах, автоскейлер с политикой ANY берёт ту, где есть ёмкость
+  node_locations     = var.gpu_zones
   initial_node_count = 0
 
   autoscaling {

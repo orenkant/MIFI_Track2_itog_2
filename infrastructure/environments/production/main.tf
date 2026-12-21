@@ -37,6 +37,7 @@ module "kubernetes" {
   cpu_min_nodes       = var.cpu_min_nodes
   cpu_max_nodes       = var.cpu_max_nodes
   enable_gpu_pool     = var.enable_gpu_pool
+  gpu_zones           = var.gpu_zones
   deletion_protection = var.deletion_protection
 }
 
