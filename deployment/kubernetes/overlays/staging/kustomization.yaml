@@ -23,16 +23,3 @@ secretGenerator:
   - name: api-secrets
     envs:
       - secrets.env
-
-patches:
-  # Workload Identity: под API работает от сервисного аккаунта GCP из Terraform
-  - target:
-      kind: ServiceAccount
-      name: credit-scoring-api
-    patch: |
-      apiVersion: v1
-      kind: ServiceAccount
-      metadata:
-        name: credit-scoring-api
-        annotations:
-          iam.gke.io/gcp-service-account: cs-staging-api@credit-scoring-mlops.iam.gserviceaccount.com

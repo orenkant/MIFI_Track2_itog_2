@@ -92,7 +92,8 @@ resource "google_compute_firewall" "allow_internal" {
   }
 }
 
-# проверки здоровья балансировщика Google приходят с этих диапазонов
+# Gateway Istio - это Service типа LoadBalancer, перед ним сетевой балансировщик
+# (passthrough). Он проверяет узлы на порту 10256 с диапазонов Google
 resource "google_compute_firewall" "allow_health_checks" {
   project   = var.project_id
   name      = "${var.name}-allow-health-checks"
@@ -100,11 +101,12 @@ resource "google_compute_firewall" "allow_health_checks" {
   direction = "INGRESS"
   priority  = 1000
 
-  source_ranges = ["130.211.0.0/22", "35.191.0.0/16"]
+  source_ranges = ["35.191.0.0/16", "209.85.152.0/22", "209.85.204.0/22"]
   target_tags   = [var.node_tag]
 
   allow {
     protocol = "tcp"
+    ports    = ["10256"]
   }
 }
 
@@ -142,4 +144,14 @@ resource "google_compute_firewall" "deny_all_ingress" {
   log_config {
     metadata = "EXCLUDE_ALL_METADATA"
   }
+}
+
+# постоянный внешний IP для Gateway (Service type=LoadBalancer): адрес не меняется
+# при пересоздании сервиса, на него смотрит uptime check
+resource "google_compute_address" "gateway" {
+  project      = var.project_id
+  region       = var.region
+  name         = "${var.name}-gateway-ip"
+  address_type = "EXTERNAL"
+  network_tier = "PREMIUM"
 }

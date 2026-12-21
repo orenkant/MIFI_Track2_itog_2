@@ -27,10 +27,6 @@ output "app_namespace" {
   value = local.app_namespace
 }
 
-output "api_service_account" {
-  value = google_service_account.api.email
-}
-
 output "trainer_service_account" {
   value = google_service_account.trainer.email
 }

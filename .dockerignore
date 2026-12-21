@@ -18,8 +18,10 @@ docs/
 infrastructure/
 deployment/kubernetes/
 
-# бинарники моделей берутся из DVC, в контекст попадают только метаданные
+# из моделей в контекст попадают метаданные и pipeline.onnx (для MODEL_SOURCE=local),
+# остальные бинарники не нужны
 models/*
 !models/nn/
 models/nn/*
 !models/nn/meta.json
+!models/nn/pipeline.onnx

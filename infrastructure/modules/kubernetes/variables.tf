@@ -6,9 +6,15 @@ variable "region" {
   type = string
 }
 
-variable "zone" {
-  description = "Зона кластера и узлов"
+variable "location" {
+  description = "Зона (зональный кластер) или регион (regional-кластер)"
   type        = string
+}
+
+variable "gpu_zone" {
+  description = "Зона GPU-пула, в ней должны быть T4"
+  type        = string
+  default     = "us-central1-a"
 }
 
 variable "name" {
@@ -68,13 +74,15 @@ variable "cpu_spot" {
 }
 
 variable "cpu_min_nodes" {
-  type    = number
-  default = 1
+  description = "Минимум узлов во всём пуле (во всех зонах вместе)"
+  type        = number
+  default     = 1
 }
 
 variable "cpu_max_nodes" {
-  type    = number
-  default = 3
+  description = "Максимум узлов во всём пуле (во всех зонах вместе)"
+  type        = number
+  default     = 3
 }
 
 variable "enable_gpu_pool" {

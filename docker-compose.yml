@@ -1,11 +1,15 @@
-# Локальный запуск API и frontend. Для dvc pull при сборке нужен ADC:
-# gcloud auth application-default login
+# Локальный запуск API и frontend.
+# С доступом к GCP модель берётся из DVC: gcloud auth application-default login
+# Без доступа: dvc repro (данные с Kaggle), затем
+#   MODEL_SOURCE=local GOOGLE_APPLICATION_CREDENTIALS=/dev/null docker compose build
 services:
   api:
     image: credit-scoring-api:dev
     build:
       context: .
       dockerfile: deployment/docker/api.Dockerfile
+      args:
+        MODEL_SOURCE: ${MODEL_SOURCE:-dvc}
       secrets:
         - gcp_credentials
     ports:

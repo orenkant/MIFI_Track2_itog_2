@@ -105,3 +105,12 @@ def test_int8_is_smaller_and_close(fitted, tmp_path):
 def test_mlp_shape():
     model = CreditMLP(10, hidden=(4,), dropout=0.0)
     assert model(torch.zeros(3, 10)).shape == (3,)
+
+
+def test_pipeline_layer_without_log_amounts(fitted):
+    df, _, model, _ = fitted
+    pre = create_nn_preprocessor(log_amounts=False).fit(df[FEATURE_COLS])
+    layer = PipelineModel(pre, model).pre
+    assert not layer.log_amounts
+    got = layer(torch.from_numpy(df[FEATURE_COLS].to_numpy(np.float32))).numpy()
+    assert np.abs(got - to_matrix(pre, df)).max() < 1e-4

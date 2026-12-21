@@ -1,5 +1,6 @@
 """REST API для PD-модели. Инференс через onnxruntime, предобработка внутри графа."""
 
+import hashlib
 import json
 import os
 import secrets
@@ -15,6 +16,12 @@ from src.data.columns import FEATURE_COLS
 state = {}
 
 
+def file_md5(path):
+    """md5 файла модели: тот же хеш, что у DVC в dvc.lock."""
+    with open(path, "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()
+
+
 def load_session(model_path, threads):
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = threads
@@ -24,7 +31,7 @@ def load_session(model_path, threads):
 
 @asynccontextmanager
 async def lifespan(app):
-    # пути и версия задаются через ConfigMap, по умолчанию - модель из DVC
+    # пути и версия зашиты в образ (ENV в Dockerfile), порог и потоки - из ConfigMap
     model_path = os.getenv("MODEL_PATH", "models/nn/pipeline.onnx")
     with open(os.getenv("META_PATH", "models/nn/meta.json")) as f:
         meta = json.load(f)
@@ -35,12 +42,19 @@ async def lifespan(app):
     state["threshold"] = float(os.getenv("THRESHOLD", meta["threshold"]))
     state["model_name"] = meta["model_name"]
     state["model_version"] = os.getenv("MODEL_VERSION", meta["model_name"])
+    state["model_md5"] = file_md5(model_path)
     state["api_key"] = os.getenv("API_KEY", "")
     yield
     state.clear()
 
 
-app = FastAPI(title="Credit Default Prediction API", version="2.0.0", lifespan=lifespan)
+# за Gateway API доступен под префиксом /api, root_path нужен для Swagger (/api/docs)
+app = FastAPI(
+    title="Credit Default Prediction API",
+    version="2.0.0",
+    lifespan=lifespan,
+    root_path=os.getenv("ROOT_PATH", ""),
+)
 
 
 class ClientData(BaseModel):
@@ -154,6 +168,7 @@ def ready():
         "status": "ready",
         "model_name": state["model_name"],
         "model_version": state["model_version"],
+        "model_md5": state["model_md5"],
         "threshold": state["threshold"],
     }
 

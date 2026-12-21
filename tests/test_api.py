@@ -55,6 +55,7 @@ def test_ready(client):
     assert body["status"] == "ready"
     assert body["threshold"] == THRESHOLD
     assert body["model_version"] == "test-v1"
+    assert len(body["model_md5"]) == 32
 
 
 def test_predict(client):
@@ -120,3 +121,13 @@ def test_api_key_required_when_set(model_files, monkeypatch):
         assert c.post("/predict", json=EXAMPLE, headers=ok).status_code == 200
         # пробы Kubernetes ключ не требуют
         assert c.get("/ready").status_code == 200
+
+
+def test_docs_behind_api_prefix(model_files, monkeypatch):
+    # за Gateway префикс /api срезается, а Swagger должен ссылаться на /api/openapi.json
+    model_path, meta_path = model_files
+    monkeypatch.setenv("MODEL_PATH", str(model_path))
+    monkeypatch.setenv("META_PATH", str(meta_path))
+    with TestClient(app, root_path="/api") as c:
+        assert "/api/openapi.json" in c.get("/docs").text
+        assert c.get("/openapi.json").status_code == 200

@@ -11,7 +11,8 @@ terraform {
   }
 }
 
-# зональный кластер: плата за control plane покрывается free tier GKE
+# location - зона (staging, плата за control plane покрывается free tier GKE)
+# или регион (production: control plane и узлы в трёх зонах)
 resource "google_container_cluster" "this" {
   # checkov:skip=CKV_GCP_12:NetworkPolicy обеспечивает Dataplane V2, блок network_policy с ним несовместим
   # checkov:skip=CKV_GCP_69:дефолтного пула нет, GKE_METADATA задан в node_config каждого node pool
@@ -20,7 +21,7 @@ resource "google_container_cluster" "this" {
   # checkov:skip=CKV_GCP_61:intranode visibility заметно увеличивает объём flow logs, для учебного проекта не включаю
   project  = var.project_id
   name     = "${var.name}-gke"
-  location = var.zone
+  location = var.location
 
   network         = var.network_id
   subnetwork      = var.subnet_id
@@ -34,9 +35,10 @@ resource "google_container_cluster" "this" {
   # Dataplane V2 (Cilium): NetworkPolicy применяются без отдельного Calico
   datapath_provider = "ADVANCED_DATAPATH"
 
-  # без дефолтного пула (REGULAR сейчас 1.36.4, так можно с 1.36.4-gke.1469000),
-  # узлы описаны отдельными node pool ниже
-  initial_node_count = 0
+  # кластер без узлов GKE создаёт только с 1.37.1-gke.1153000, в REGULAR сейчас 1.36.4,
+  # поэтому дефолтный пул создаётся и сразу удаляется, узлы - в node pool ниже
+  remove_default_node_pool = true
+  initial_node_count       = 1
 
   release_channel {
     channel = var.release_channel
@@ -144,14 +146,17 @@ locals {
 resource "google_container_node_pool" "cpu" {
   project  = var.project_id
   name     = "cpu"
-  location = var.zone
+  location = var.location
   cluster  = google_container_cluster.this.name
 
-  initial_node_count = var.cpu_min_nodes
+  # в regional-кластере это число узлов на каждую зону
+  initial_node_count = 1
 
+  # границы общие на весь пул, поэтому одинаково работают для зоны и региона
   autoscaling {
-    min_node_count = var.cpu_min_nodes
-    max_node_count = var.cpu_max_nodes
+    total_min_node_count = var.cpu_min_nodes
+    total_max_node_count = var.cpu_max_nodes
+    location_policy      = "BALANCED"
   }
 
   management {
@@ -199,14 +204,17 @@ resource "google_container_node_pool" "gpu" {
   count    = var.enable_gpu_pool ? 1 : 0
   project  = var.project_id
   name     = "gpu-t4"
-  location = var.zone
+  location = var.location
   cluster  = google_container_cluster.this.name
 
+  # T4 есть не во всех зонах, GPU-узел держу в одной
+  node_locations     = [var.gpu_zone]
   initial_node_count = 0
 
   autoscaling {
-    min_node_count = 0
-    max_node_count = var.gpu_max_nodes
+    total_min_node_count = 0
+    total_max_node_count = var.gpu_max_nodes
+    location_policy      = "ANY"
   }
 
   management {
@@ -229,7 +237,8 @@ resource "google_container_node_pool" "gpu" {
       type  = var.gpu_type
       count = 1
       gpu_driver_installation_config {
-        gpu_driver_version = "DEFAULT"
+        # CUDA 13 (onnxruntime-gpu 1.32) требует драйвер 580+, беру последний
+        gpu_driver_version = "LATEST"
       }
     }
 

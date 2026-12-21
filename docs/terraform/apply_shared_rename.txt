@@ -1,0 +1,62 @@
+Acquiring state lock. This may take a few moments...
+module.ci.google_service_account.ci: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/github-ci@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_iam_workload_identity_pool.github: Refreshing state... [id=projects/credit-scoring-mlops/locations/global/workloadIdentityPools/github]
+module.ci.google_service_account.cloud_build: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.storage.google_storage_bucket.access_logs: Refreshing state... [id=credit-scoring-mlops-access-logs]
+module.storage.google_artifact_registry_repository.docker: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/repositories/credit-scoring]
+module.ci.google_storage_bucket.build_sources: Refreshing state... [id=credit-scoring-mlops-cloudbuild]
+module.storage.google_storage_bucket.dvc: Refreshing state... [id=credit-scoring-mlops-dvc]
+module.ci.google_storage_bucket_iam_member.cloud_build_sources: Refreshing state... [id=b/credit-scoring-mlops-cloudbuild/roles/storage.objectViewer/serviceAccount:cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_project_iam_member.cloud_build_logs: Refreshing state... [id=credit-scoring-mlops/roles/logging.logWriter/serviceAccount:cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_project_iam_member.ci_deploy: Refreshing state... [id=credit-scoring-mlops/roles/container.developer/serviceAccount:github-ci@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_artifact_registry_repository_iam_member.cloud_build_push: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/repositories/credit-scoring/roles/artifactregistry.writer/serviceAccount:cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_artifact_registry_repository_iam_member.ci_push: Refreshing state... [id=projects/credit-scoring-mlops/locations/us-central1/repositories/credit-scoring/roles/artifactregistry.writer/serviceAccount:github-ci@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_storage_bucket_iam_member.ci_dvc_read: Refreshing state... [id=b/credit-scoring-mlops-dvc/roles/storage.objectViewer/serviceAccount:github-ci@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_storage_bucket_iam_member.cloud_build_dvc_read: Refreshing state... [id=b/credit-scoring-mlops-dvc/roles/storage.objectViewer/serviceAccount:cloud-build@credit-scoring-mlops.iam.gserviceaccount.com]
+module.ci.google_service_account_iam_member.ci_wif: Refreshing state... [id=projects/credit-scoring-mlops/serviceAccounts/github-ci@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principalSet://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/attribute.repository/orenkant/MIFI_rec_syst_itog_2]
+module.ci.google_iam_workload_identity_pool_provider.github: Refreshing state... [id=projects/credit-scoring-mlops/locations/global/workloadIdentityPools/github/providers/github]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # module.ci.google_iam_workload_identity_pool_provider.github will be updated in-place
+  ~ resource "google_iam_workload_identity_pool_provider" "github" {
+      ~ attribute_condition                = "assertion.repository == \"orenkant/MIFI_rec_syst_itog_2\" && assertion.ref == \"refs/heads/main\"" -> "assertion.repository == \"orenkant/MIFI_Track2_itog_2\" && assertion.ref == \"refs/heads/main\""
+        id                                 = "projects/credit-scoring-mlops/locations/global/workloadIdentityPools/github/providers/github"
+        name                               = "projects/840048684354/locations/global/workloadIdentityPools/github/providers/github"
+        # (10 unchanged attributes hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.ci.google_service_account_iam_member.ci_wif must be replaced
+-/+ resource "google_service_account_iam_member" "ci_wif" {
+      ~ etag               = "BwZg9VBxwdA=" -> (known after apply)
+      ~ id                 = "projects/credit-scoring-mlops/serviceAccounts/github-ci@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principalSet://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/attribute.repository/orenkant/MIFI_rec_syst_itog_2" -> (known after apply)
+      ~ member             = "principalSet://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/attribute.repository/orenkant/MIFI_rec_syst_itog_2" -> "principalSet://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/attribute.repository/orenkant/MIFI_Track2_itog_2" # forces replacement
+        # (2 unchanged attributes hidden)
+    }
+
+Plan: 1 to add, 1 to change, 1 to destroy.
+module.ci.google_service_account_iam_member.ci_wif: Destroying... [id=projects/credit-scoring-mlops/serviceAccounts/github-ci@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principalSet://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/attribute.repository/orenkant/MIFI_rec_syst_itog_2]
+module.ci.google_iam_workload_identity_pool_provider.github: Modifying... [id=projects/credit-scoring-mlops/locations/global/workloadIdentityPools/github/providers/github]
+module.ci.google_service_account_iam_member.ci_wif: Destruction complete after 7s
+module.ci.google_service_account_iam_member.ci_wif: Creating...
+module.ci.google_iam_workload_identity_pool_provider.github: Still modifying... [id=projects/credit-scoring-mlops/locations...dIdentityPools/github/providers/github, 00m10s elapsed]
+module.ci.google_service_account_iam_member.ci_wif: Creation complete after 6s [id=projects/credit-scoring-mlops/serviceAccounts/github-ci@credit-scoring-mlops.iam.gserviceaccount.com/roles/iam.workloadIdentityUser/principalSet://iam.googleapis.com/projects/840048684354/locations/global/workloadIdentityPools/github/attribute.repository/orenkant/MIFI_Track2_itog_2]
+module.ci.google_iam_workload_identity_pool_provider.github: Modifications complete after 13s [id=projects/credit-scoring-mlops/locations/global/workloadIdentityPools/github/providers/github]
+
+Apply complete! Resources: 1 added, 1 changed, 1 destroyed.
+
+Outputs:
+
+build_sources_bucket = "credit-scoring-mlops-cloudbuild"
+ci_service_account = "github-ci@credit-scoring-mlops.iam.gserviceaccount.com"
+cloud_build_service_account = "cloud-build@credit-scoring-mlops.iam.gserviceaccount.com"
+dvc_remote_url = "gs://credit-scoring-mlops-dvc"
+registry_url = "us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring"
+workload_identity_provider = "projects/840048684354/locations/global/workloadIdentityPools/github/providers/github"

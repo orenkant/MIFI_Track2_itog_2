@@ -246,6 +246,10 @@ stages:
       hash: md5
       md5: 0dd43abe7532e7357025fa4f877f6626
       size: 2779860
+    - path: src/data/columns.py
+      hash: md5
+      md5: 3529a4c2fa747a85550c43960cb15b1c
+      size: 510
     - path: src/features/build_features.py
       hash: md5
       md5: f7c8c0be4068d748b0e6900b4764fa91
@@ -256,8 +260,8 @@ stages:
       size: 1171
     - path: src/models/nn.py
       hash: md5
-      md5: f169331e2445aaaabc55e87fb3a53259
-      size: 10171
+      md5: 1bbf089a4df0457364a8f4fb90729b8b
+      size: 10530
     params:
       params.yaml:
         nn:
@@ -284,8 +288,8 @@ stages:
       size: 1045
     - path: models/nn/meta.json
       hash: md5
-      md5: fce6603ec886d80446677120b0270a2a
-      size: 576
+      md5: 51ab003cb04e79182ed40b61ec39044c
+      size: 521
     - path: models/nn/mlp.pt
       hash: md5
       md5: 473ebfb5c4dff0457120182fac810754
@@ -298,6 +302,10 @@ stages:
       hash: md5
       md5: 6df3bab9b403bd4619746c16a8d61449
       size: 44658
+    - path: reports/nn_mlflow_run.json
+      hash: md5
+      md5: 40b8b9bcd01cda5ae6363c19fad846ff
+      size: 57
   export_onnx:
     cmd: python -m src.models.onnx_conversion && python -m 
       src.models.validate_onnx
@@ -308,8 +316,8 @@ stages:
       size: 695523
     - path: models/nn/meta.json
       hash: md5
-      md5: fce6603ec886d80446677120b0270a2a
-      size: 576
+      md5: 51ab003cb04e79182ed40b61ec39044c
+      size: 521
     - path: models/nn/mlp.pt
       hash: md5
       md5: 473ebfb5c4dff0457120182fac810754
@@ -318,10 +326,26 @@ stages:
       hash: md5
       md5: 7839ca2bf77ccb1ee89cfcef509de1d9
       size: 7180
+    - path: src/data/columns.py
+      hash: md5
+      md5: 3529a4c2fa747a85550c43960cb15b1c
+      size: 510
+    - path: src/features/build_features.py
+      hash: md5
+      md5: f7c8c0be4068d748b0e6900b4764fa91
+      size: 1930
+    - path: src/models/metrics.py
+      hash: md5
+      md5: c75a37af3ce316b88369864208d75145
+      size: 1171
+    - path: src/models/nn.py
+      hash: md5
+      md5: 1bbf089a4df0457364a8f4fb90729b8b
+      size: 10530
     - path: src/models/onnx_conversion.py
       hash: md5
-      md5: 824e2e94248be3f7dd38ab32cdcf4a90
-      size: 7208
+      md5: 468fa8878181f03855343ef3a7f38fd8
+      size: 7400
     - path: src/models/validate_onnx.py
       hash: md5
       md5: 68ed1333604ea2807acbfd55e9dcc437

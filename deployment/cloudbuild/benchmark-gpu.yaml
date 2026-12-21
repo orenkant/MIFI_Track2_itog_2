@@ -1,0 +1,45 @@
+# Сборка GPU-образа бенчмарка в Cloud Build: несколько гигабайт CUDA-библиотек
+# скачиваются и пушатся внутри сети Google, а не через мой канал.
+# Запуск: ./scripts/build_benchmark_gpu.sh
+steps:
+  # данные и модели из DVC, учётные данные - сервисный аккаунт сборки
+  - id: dvc-pull
+    name: python:3.14-slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        pip install -q dvc==3.67.1 dvc-gs==3.1.0 &&
+        dvc config --local core.no_scm true &&
+        dvc pull models/model.pkl models/nn/preprocessor.pkl models/nn/mlp.pt \
+          models/nn/model.onnx models/nn/model_int8.onnx \
+          models/nn/pipeline.onnx models/nn/pipeline_int8.onnx data/processed/test.csv
+
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    env:
+      - DOCKER_BUILDKIT=1
+    args:
+      - build
+      - -f
+      - deployment/docker/benchmark.Dockerfile
+      - --build-arg
+      - VARIANT=gpu
+      - --build-arg
+      - DATA_SOURCE=local
+      - -t
+      - ${_IMAGE}:${_TAG}
+      - .
+
+images:
+  - ${_IMAGE}:${_TAG}
+
+substitutions:
+  _IMAGE: us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring/benchmark
+  _TAG: gpu-dev
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  diskSizeGb: 100
+
+timeout: 3600s

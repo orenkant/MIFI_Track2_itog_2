@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
-FROM python:3.14-slim AS builder
+FROM python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76 AS builder
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 COPY frontend/requirements.txt .
 RUN pip install -r requirements.txt && pip uninstall -y pip
 
-FROM python:3.14-slim AS runtime
+FROM python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76 AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH=/opt/venv/bin:$PATH \
@@ -23,7 +23,9 @@ ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.title="credit-scoring-frontend" \
       org.opencontainers.image.revision=$GIT_SHA
 
-RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin app
+# системный pip из базового образа в рантайме не нужен
+RUN /usr/local/bin/python -m pip uninstall -y pip && \
+    useradd --uid 10001 --create-home --shell /usr/sbin/nologin app
 USER 10001
 
 EXPOSE 8501

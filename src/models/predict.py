@@ -1,4 +1,4 @@
-"""Инференс: загрузка модели и предсказание с порогом из обучения."""
+"""Инференс базовой модели HistGradientBoosting (models/model.pkl), API на ONNX."""
 
 import argparse
 import json

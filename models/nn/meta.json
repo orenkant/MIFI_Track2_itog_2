@@ -1,6 +1,5 @@
 {
   "model_name": "mlp",
-  "mlflow_run_id": "e383b23bdb544ea98b8881fde719431c",
   "n_features": 41,
   "hidden": [
     128,

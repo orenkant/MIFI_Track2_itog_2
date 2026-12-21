@@ -21,10 +21,12 @@ labels:
 
 # при изменении конфига меняется хеш в имени, и Deployment перекатывается сам
 configMapGenerator:
+  # версия модели зашита в образ (build-arg MODEL_VERSION), здесь её нет:
+  # иначе новый образ продолжал бы отвечать старой версией
   - name: api-config
     literals:
-      - MODEL_VERSION=mlp-v1
       - ORT_THREADS=1
+      - ROOT_PATH=/api
   - name: frontend-config
     literals:
       - API_URL=http://credit-scoring-api:8000

@@ -60,6 +60,7 @@ stages:
     deps:
       - data/processed/train.csv
       - data/processed/test.csv
+      - src/data/columns.py
       - src/features/build_features.py
       - src/models/metrics.py
       - src/models/nn.py
@@ -71,6 +72,8 @@ stages:
       - models/nn/meta.json:
           cache: false
       - models/nn/history.csv:
+          cache: false
+      - reports/nn_mlflow_run.json:
           cache: false
     metrics:
       - metrics_nn.json:
@@ -87,6 +90,10 @@ stages:
       - models/nn/preprocessor.pkl
       - models/nn/mlp.pt
       - models/nn/meta.json
+      - src/data/columns.py
+      - src/features/build_features.py
+      - src/models/metrics.py
+      - src/models/nn.py
       - src/models/onnx_conversion.py
       - src/models/validate_onnx.py
     outs:

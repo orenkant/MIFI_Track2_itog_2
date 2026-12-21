@@ -1,0 +1,21 @@
+# что не уходит в Cloud Build: данные и модели он берёт из DVC сам.
+# Пути от корня (/), иначе data/ и models/ задели бы и src/data, src/models
+/.git/
+/.gitignore
+/.venv/
+**/__pycache__/
+/.pytest_cache/
+/.dvc/cache/
+/.dvc/tmp/
+/.dvc/config.local
+/mlruns/
+/mlflow.db
+/data/
+/models/*
+!/models/nn/
+/models/nn/*
+!/models/nn/meta.json
+/notebooks/
+/reports/
+/docs/
+/infrastructure/

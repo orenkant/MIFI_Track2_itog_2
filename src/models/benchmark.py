@@ -1,6 +1,8 @@
 """Бенчмарк инференса: PyTorch, ONNX FP32, ONNX INT8 и прошлая модель (HistGB)."""
 
 import argparse
+import os
+import platform
 import time
 from pathlib import Path
 
@@ -26,6 +28,11 @@ def onnx_session(path, threads, device):
     if device == "cuda":
         providers.insert(0, "CUDAExecutionProvider")
     sess = ort.InferenceSession(str(path), opts, providers=providers)
+    # без CUDA onnxruntime молча уходит на CPU, такие цифры выдавать за GPU нельзя
+    if device == "cuda" and sess.get_providers()[0] != "CUDAExecutionProvider":
+        raise SystemExit(
+            f"{path.name}: CUDA недоступна, провайдеры {sess.get_providers()}"
+        )
     name = sess.get_inputs()[0].name
     return lambda X: sess.run(None, {name: X})[0]
 
@@ -56,6 +63,35 @@ def measure(fn, data, batch):
         "p95_ms": float(np.percentile(times, 95)),
         "rows_per_sec": float(batch / (times.mean() / 1000)),
     }
+
+
+def prepare_device(device):
+    """Проверяет GPU и возвращает описание железа для отчёта."""
+    if device == "cuda":
+        if not torch.cuda.is_available():
+            raise SystemExit("torch не видит GPU")
+        # CUDA и cuDNN стоят pip-пакетами nvidia-*, onnxruntime подгружает их сам
+        if hasattr(ort, "preload_dlls"):
+            ort.preload_dlls()
+        return torch.cuda.get_device_name(0)
+    cpu = platform.processor() or platform.machine()
+    try:
+        with open("/proc/cpuinfo") as f:
+            cpu = next(
+                line.split(":", 1)[1].strip() for line in f if "model name" in line
+            )
+    except OSError, StopIteration:
+        pass
+    return cpu
+
+
+def cpu_limit():
+    """Лимит CPU контейнера из cgroup v2, если он задан."""
+    try:
+        quota, period = open("/sys/fs/cgroup/cpu.max").read().split()
+        return "" if quota == "max" else f"{int(quota) / int(period):g}"
+    except OSError, ValueError:
+        return ""
 
 
 def build_engines(nn_dir, device, threads, baseline_path):
@@ -94,8 +130,23 @@ def main():
     parser.add_argument("--nn-dir", default=str(NN_DIR))
     parser.add_argument("--baseline", default="models/model.pkl")
     parser.add_argument("--out-dir", default="reports/benchmark")
+    parser.add_argument(
+        "--print-csv", action="store_true", help="вывести CSV в лог (для Job)"
+    )
+    parser.add_argument(
+        "--record-hardware",
+        action="store_true",
+        help="записать модель CPU/GPU и лимит CPU (для прогонов на инстансах GKE)",
+    )
     args = parser.parse_args()
 
+    hardware, limit = prepare_device(args.device), cpu_limit()
+    if args.record_hardware:
+        print(
+            f"Железо: {hardware}, лимит CPU: {limit or 'нет'}, ядер: {os.cpu_count()}"
+        )
+    else:
+        hardware, limit = "", ""
     df = pd.read_csv(args.data)[FEATURE_COLS]
     rows = []
     for threads in args.threads:
@@ -140,6 +191,8 @@ def main():
                     {
                         "tag": args.tag,
                         "device": args.device,
+                        "hardware": hardware,
+                        "cpu_limit": limit,
                         "engine": name,
                         "mode": mode,
                         "threads": threads,
@@ -158,6 +211,10 @@ def main():
     out = pd.DataFrame(rows).round(4)
     out.to_csv(out_dir / f"inference_{args.tag}.csv", index=False)
     print(f"Сохранено в {out_dir / f'inference_{args.tag}.csv'}")
+    if args.print_csv:
+        print("=== CSV BEGIN ===")
+        print(out.to_csv(index=False), end="")
+        print("=== CSV END ===")
 
 
 if __name__ == "__main__":

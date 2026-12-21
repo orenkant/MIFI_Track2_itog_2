@@ -1,0 +1,21 @@
+# свой контекст для бенчмарка: в отличие от API ему нужны модели и тестовая выборка
+.venv/
+.git/
+.github/
+**/__pycache__/
+.pytest_cache/
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
+mlruns/
+mlflow.db
+notebooks/
+reports/
+tests/
+scripts/
+docs/
+infrastructure/
+frontend/
+data/raw/
+data/expectations/
+data/processed/train.csv

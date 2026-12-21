@@ -13,3 +13,11 @@ output "ci_service_account" {
 output "workload_identity_provider" {
   value = module.ci.workload_identity_provider
 }
+
+output "cloud_build_service_account" {
+  value = module.ci.cloud_build_service_account
+}
+
+output "build_sources_bucket" {
+  value = module.ci.build_sources_bucket
+}

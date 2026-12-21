@@ -23,25 +23,7 @@ secretGenerator:
       - secrets.env
 
 patches:
-  # Workload Identity: под API работает от сервисного аккаунта GCP из Terraform
-  - target:
-      kind: ServiceAccount
-      name: credit-scoring-api
-    patch: |
-      apiVersion: v1
-      kind: ServiceAccount
-      metadata:
-        name: credit-scoring-api
-        annotations:
-          iam.gke.io/gcp-service-account: cs-prod-api@credit-scoring-mlops.iam.gserviceaccount.com
   # в production больше запас: 3 пода минимум, при обновлении узлов живых не меньше 2
-  - target:
-      kind: Deployment
-      name: credit-scoring-api
-    patch: |
-      - op: replace
-        path: /spec/replicas
-        value: 3
   - target:
       kind: HorizontalPodAutoscaler
       name: credit-scoring-api

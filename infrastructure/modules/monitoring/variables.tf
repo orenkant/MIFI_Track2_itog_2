@@ -33,14 +33,13 @@ variable "budget_usd" {
   default = 30
 }
 
-variable "uptime_host" {
-  description = "Хост Ingress для uptime check, пусто - проверка не создаётся"
-  type        = string
-  default     = ""
-}
-
-variable "uptime_validate_ssl" {
-  description = "false, пока сертификат самоподписанный"
+variable "enable_uptime_check" {
+  description = "Включаю после деплоя приложения, иначе алерт сработает сразу"
   type        = bool
   default     = false
+}
+
+variable "uptime_host" {
+  description = "IP Gateway из модуля network"
+  type        = string
 }

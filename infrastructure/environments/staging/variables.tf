@@ -7,10 +7,9 @@ variable "region" {
   default = "us-central1"
 }
 
-variable "zone" {
-  description = "Зональный кластер: управление им бесплатно в рамках free tier GKE"
+variable "location" {
+  description = "Зона - зональный кластер, регион - regional (три зоны)"
   type        = string
-  default     = "us-central1-a"
 }
 
 variable "environment" {
@@ -80,7 +79,9 @@ variable "deletion_protection" {
 }
 
 variable "notification_email" {
-  type = string
+  description = "Передаётся через TF_VAR_notification_email"
+  type        = string
+  sensitive   = true
 }
 
 variable "billing_account" {
@@ -94,7 +95,8 @@ variable "budget_usd" {
   default = 30
 }
 
-variable "uptime_host" {
-  type    = string
-  default = ""
+variable "enable_uptime_check" {
+  description = "Включаю после деплоя приложения"
+  type        = bool
+  default     = false
 }

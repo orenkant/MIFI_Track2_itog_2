@@ -13,7 +13,8 @@ gcloud services enable \
   compute.googleapis.com container.googleapis.com cloudkms.googleapis.com \
   artifactregistry.googleapis.com storage.googleapis.com iam.googleapis.com \
   iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com \
-  monitoring.googleapis.com logging.googleapis.com billingbudgets.googleapis.com
+  monitoring.googleapis.com logging.googleapis.com billingbudgets.googleapis.com \
+  cloudbuild.googleapis.com cloudquotas.googleapis.com
 
 if gcloud storage buckets describe "gs://${BUCKET}" >/dev/null 2>&1; then
   echo "Бакет gs://${BUCKET} уже есть"

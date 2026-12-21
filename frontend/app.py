@@ -97,7 +97,7 @@ with batch:
                 out = pd.concat(
                     [rows.reset_index(drop=True), pd.DataFrame(resp.json())], axis=1
                 )
-                st.dataframe(out, use_container_width=True)
+                st.dataframe(out, width="stretch")
                 st.download_button(
                     "Скачать результат", out.to_csv(index=False), "predictions.csv"
                 )

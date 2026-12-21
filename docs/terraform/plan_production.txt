@@ -1,7 +1,7 @@
-module.kubernetes.data.google_project.this: Reading...
 module.monitoring.data.google_project.this: Reading...
-module.monitoring.data.google_project.this: Read complete after 3s [id=projects/credit-scoring-mlops]
-module.kubernetes.data.google_project.this: Read complete after 3s [id=projects/credit-scoring-mlops]
+module.kubernetes.data.google_project.this: Reading...
+module.monitoring.data.google_project.this: Read complete after 4s [id=projects/credit-scoring-mlops]
+module.kubernetes.data.google_project.this: Read complete after 4s [id=projects/credit-scoring-mlops]
 
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
@@ -36,9 +36,9 @@ Terraform will perform the following actions:
       + enable_shielded_nodes                    = true
       + endpoint                                 = (known after apply)
       + id                                       = (known after apply)
-      + initial_node_count                       = 0
+      + initial_node_count                       = 1
       + label_fingerprint                        = (known after apply)
-      + location                                 = "us-central1-a"
+      + location                                 = "us-central1"
       + logging_service                          = (known after apply)
       + master_version                           = (known after apply)
       + monitoring_service                       = (known after apply)
@@ -50,6 +50,7 @@ Terraform will perform the following actions:
       + operation                                = (known after apply)
       + private_ipv6_google_access               = (known after apply)
       + project                                  = "credit-scoring-mlops"
+      + remove_default_node_pool                 = true
       + resource_labels                          = {
           + "component" = "gke"
         }
@@ -250,9 +251,9 @@ Terraform will perform the following actions:
       + cluster                     = "cs-prod-gke"
       + deletion_policy             = "DELETE"
       + id                          = (known after apply)
-      + initial_node_count          = 2
+      + initial_node_count          = 1
       + instance_group_urls         = (known after apply)
-      + location                    = "us-central1-a"
+      + location                    = "us-central1"
       + managed_instance_group_urls = (known after apply)
       + max_pods_per_node           = (known after apply)
       + name                        = "cpu"
@@ -264,9 +265,9 @@ Terraform will perform the following actions:
       + version                     = (known after apply)
 
       + autoscaling {
-          + location_policy = (known after apply)
-          + max_node_count  = 5
-          + min_node_count  = 2
+          + location_policy      = "BALANCED"
+          + total_max_node_count = 6
+          + total_min_node_count = 3
         }
 
       + management {
@@ -287,7 +288,7 @@ Terraform will perform the following actions:
             }
           + local_ssd_count    = (known after apply)
           + logging_variant    = (known after apply)
-          + machine_type       = "e2-standard-4"
+          + machine_type       = "n2-standard-4"
           + metadata           = {
               + "disable-legacy-endpoints" = "true"
             }
@@ -341,103 +342,6 @@ Terraform will perform the following actions:
         }
     }
 
-  # module.kubernetes.google_container_node_pool.gpu[0] will be created
-  + resource "google_container_node_pool" "gpu" {
-      + cluster                     = "cs-prod-gke"
-      + deletion_policy             = "DELETE"
-      + id                          = (known after apply)
-      + initial_node_count          = 0
-      + instance_group_urls         = (known after apply)
-      + location                    = "us-central1-a"
-      + managed_instance_group_urls = (known after apply)
-      + max_pods_per_node           = (known after apply)
-      + name                        = "gpu-t4"
-      + name_prefix                 = (known after apply)
-      + node_count                  = (known after apply)
-      + node_locations              = (known after apply)
-      + operation                   = (known after apply)
-      + project                     = "credit-scoring-mlops"
-      + version                     = (known after apply)
-
-      + autoscaling {
-          + location_policy = (known after apply)
-          + max_node_count  = 1
-          + min_node_count  = 0
-        }
-
-      + management {
-          + auto_repair  = true
-          + auto_upgrade = true
-        }
-
-      + network_config (known after apply)
-
-      + node_config {
-          + disk_size_gb       = 50
-          + disk_type          = "pd-balanced"
-          + effective_taints   = (known after apply)
-          + gpudirect_strategy = (known after apply)
-          + image_type         = "COS_CONTAINERD"
-          + labels             = {
-              + "pool" = "gpu"
-            }
-          + local_ssd_count    = (known after apply)
-          + logging_variant    = (known after apply)
-          + machine_type       = "n1-standard-4"
-          + metadata           = {
-              + "disable-legacy-endpoints" = "true"
-            }
-          + min_cpu_platform   = (known after apply)
-          + oauth_scopes       = [
-              + "https://www.googleapis.com/auth/cloud-platform",
-            ]
-          + preemptible        = false
-          + service_account    = "cs-prod-nodes@credit-scoring-mlops.iam.gserviceaccount.com"
-          + spot               = true
-          + tags               = [
-              + "cs-prod-node",
-            ]
-
-          + boot_disk (known after apply)
-
-          + confidential_nodes (known after apply)
-
-          + containerd_config (known after apply)
-
-          + gcfs_config (known after apply)
-
-          + guest_accelerator {
-              + count = 1
-              + type  = "nvidia-tesla-t4"
-
-              + gpu_driver_installation_config {
-                  + gpu_driver_version = "DEFAULT"
-                }
-            }
-
-          + kubelet_config (known after apply)
-
-          + linux_node_config (known after apply)
-
-          + node_image_config (known after apply)
-
-          + shielded_instance_config {
-              + enable_integrity_monitoring = true
-              + enable_secure_boot          = true
-            }
-
-          + windows_node_config (known after apply)
-
-          + workload_metadata_config {
-              + mode = "GKE_METADATA"
-            }
-        }
-
-      + node_drain_config (known after apply)
-
-      + upgrade_settings (known after apply)
-    }
-
   # module.kubernetes.google_kms_crypto_key.secrets will be created
   + resource "google_kms_crypto_key" "secrets" {
       + crypto_key_backend         = (known after apply)
@@ -481,24 +385,6 @@ Terraform will perform the following actions:
       + location = "us-central1"
       + name     = (known after apply)
       + project  = "credit-scoring-mlops"
-    }
-
-  # module.kubernetes.google_project_iam_member.api["roles/logging.logWriter"] will be created
-  + resource "google_project_iam_member" "api" {
-      + etag    = (known after apply)
-      + id      = (known after apply)
-      + member  = "serviceAccount:cs-prod-api@credit-scoring-mlops.iam.gserviceaccount.com"
-      + project = "credit-scoring-mlops"
-      + role    = "roles/logging.logWriter"
-    }
-
-  # module.kubernetes.google_project_iam_member.api["roles/monitoring.metricWriter"] will be created
-  + resource "google_project_iam_member" "api" {
-      + etag    = (known after apply)
-      + id      = (known after apply)
-      + member  = "serviceAccount:cs-prod-api@credit-scoring-mlops.iam.gserviceaccount.com"
-      + project = "credit-scoring-mlops"
-      + role    = "roles/monitoring.metricWriter"
     }
 
   # module.kubernetes.google_project_iam_member.nodes["roles/artifactregistry.reader"] will be created
@@ -546,20 +432,6 @@ Terraform will perform the following actions:
       + role    = "roles/stackdriver.resourceMetadata.writer"
     }
 
-  # module.kubernetes.google_service_account.api will be created
-  + resource "google_service_account" "api" {
-      + account_id      = "cs-prod-api"
-      + deletion_policy = "DELETE"
-      + disabled        = false
-      + display_name    = "credit-scoring API (production)"
-      + email           = "cs-prod-api@credit-scoring-mlops.iam.gserviceaccount.com"
-      + id              = (known after apply)
-      + member          = "serviceAccount:cs-prod-api@credit-scoring-mlops.iam.gserviceaccount.com"
-      + name            = (known after apply)
-      + project         = "credit-scoring-mlops"
-      + unique_id       = (known after apply)
-    }
-
   # module.kubernetes.google_service_account.nodes will be created
   + resource "google_service_account" "nodes" {
       + account_id      = "cs-prod-nodes"
@@ -586,15 +458,6 @@ Terraform will perform the following actions:
       + name            = (known after apply)
       + project         = "credit-scoring-mlops"
       + unique_id       = (known after apply)
-    }
-
-  # module.kubernetes.google_service_account_iam_member.api_wi will be created
-  + resource "google_service_account_iam_member" "api_wi" {
-      + etag               = (known after apply)
-      + id                 = (known after apply)
-      + member             = "serviceAccount:credit-scoring-mlops.svc.id.goog[credit-scoring-production/credit-scoring-api]"
-      + role               = "roles/iam.workloadIdentityUser"
-      + service_account_id = (known after apply)
     }
 
   # module.kubernetes.google_service_account_iam_member.trainer_wi will be created
@@ -837,12 +700,44 @@ Terraform will perform the following actions:
       + force_delete        = false
       + id                  = (known after apply)
       + labels              = {
-          + "email_address" = "alerts@example.com"
+          + "email_address" = (sensitive value)
         }
       + name                = (known after apply)
       + project             = "credit-scoring-mlops"
       + type                = "email"
       + verification_status = (known after apply)
+    }
+
+  # module.network.google_compute_address.gateway will be created
+  + resource "google_compute_address" "gateway" {
+      + address            = (known after apply)
+      + address_id         = (known after apply)
+      + address_type       = "EXTERNAL"
+      + creation_timestamp = (known after apply)
+      + deletion_policy    = "DELETE"
+      + effective_labels   = {
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + id                 = (known after apply)
+      + label_fingerprint  = (known after apply)
+      + name               = "cs-prod-gateway-ip"
+      + network_tier       = "PREMIUM"
+      + prefix_length      = (known after apply)
+      + project            = "credit-scoring-mlops"
+      + purpose            = (known after apply)
+      + region             = "us-central1"
+      + self_link          = (known after apply)
+      + subnetwork         = (known after apply)
+      + terraform_labels   = {
+          + "environment"                = "production"
+          + "goog-terraform-provisioned" = "true"
+          + "managed_by"                 = "terraform"
+          + "project"                    = "credit-scoring"
+        }
+      + users              = (known after apply)
     }
 
   # module.network.google_compute_firewall.allow_health_checks will be created
@@ -860,7 +755,8 @@ Terraform will perform the following actions:
       + project            = "credit-scoring-mlops"
       + self_link          = (known after apply)
       + source_ranges      = [
-          + "130.211.0.0/22",
+          + "209.85.152.0/22",
+          + "209.85.204.0/22",
           + "35.191.0.0/16",
         ]
       + target_tags        = [
@@ -868,7 +764,9 @@ Terraform will perform the following actions:
         ]
 
       + allow {
-          + ports    = []
+          + ports    = [
+              + "10256",
+            ]
           + protocol = "tcp"
         }
     }
@@ -1050,16 +948,25 @@ Terraform will perform the following actions:
         }
     }
 
-Plan: 33 to add, 0 to change, 0 to destroy.
+Plan: 29 to add, 0 to change, 0 to destroy.
 
 Changes to Outputs:
-  + api_service_account = "cs-prod-api@credit-scoring-mlops.iam.gserviceaccount.com"
-  + app_namespace       = "credit-scoring-production"
-  + cluster_location    = "us-central1-a"
-  + cluster_name        = "cs-prod-gke"
-  + get_credentials     = "gcloud container clusters get-credentials cs-prod-gke --location us-central1-a --project credit-scoring-mlops --dns-endpoint"
-  + network_name        = "cs-prod-vpc"
-  + subnet_name         = "cs-prod-gke"
+  + app_namespace    = "credit-scoring-production"
+  + cluster_location = "us-central1"
+  + cluster_name     = "cs-prod-gke"
+  + gateway_ip       = (known after apply)
+  + get_credentials  = "gcloud container clusters get-credentials cs-prod-gke --location us-central1 --project credit-scoring-mlops --dns-endpoint"
+  + network_name     = "cs-prod-vpc"
+  + subnet_name      = "cs-prod-gke"
+
+Warning: Argument is deprecated
+
+  with module.kubernetes.google_container_cluster.this,
+  on ../../modules/kubernetes/main.tf line 40, in resource "google_container_cluster" "this":
+  40:   remove_default_node_pool = true
+
+On newer cluster versions (1.36.4-gke.1469000+) omit initial_node_count and
+node_config (or set initial_node_count = 0) instead.
 
 ─────────────────────────────────────────────────────────────────────────────
 

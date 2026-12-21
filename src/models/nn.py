@@ -5,11 +5,9 @@ import json
 from pathlib import Path
 
 import joblib
-import matplotlib
 import numpy as np
 import pandas as pd
 import torch
-import yaml
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
@@ -27,11 +25,9 @@ from src.features.build_features import (
 )
 from src.models.metrics import compute_metrics, find_best_threshold
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-
 NN_DIR = Path("models/nn")
 FIGURES_DIR = Path("reports/figures")
+RUN_INFO_PATH = Path("reports/nn_mlflow_run.json")
 
 MONEY_FEATURES = ["LIMIT_BAL", "BILL_MEAN", "PAY_AMT_MEAN"] + BILL_COLS + PAY_AMT_COLS
 OTHER_NUMERIC = [c for c in NUMERIC_FEATURES if c not in MONEY_FEATURES]
@@ -163,6 +159,11 @@ def train_mlp(X_fit, y_fit, X_val, y_val, cfg):
 
 
 def plot_history(history, path):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     fig, ax1 = plt.subplots(figsize=(7, 4))
     ax1.plot(history["epoch"], history["train_loss"], label="train loss")
     ax1.set_xlabel("эпоха")
@@ -193,8 +194,9 @@ def load_nn(nn_dir=NN_DIR):
 
 
 def main():
-    # MLflow нужен только для обучения, при инференсе его не тяну
+    # MLflow, yaml и matplotlib нужны только для обучения, при инференсе их не тяну
     import mlflow
+    import yaml
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--params", default="params.yaml")
@@ -254,9 +256,13 @@ def main():
         history.to_csv(NN_DIR / "history.csv", index=False)
         plot_history(history, FIGURES_DIR / "nn_training.png")
 
+        # run_id пишу отдельно: meta.json - зависимость экспорта в ONNX, и новый run
+        # при той же модели не должен его перезапускать
+        with open(RUN_INFO_PATH, "w") as f:
+            json.dump({"mlflow_run_id": run.info.run_id}, f, indent=2)
+
         meta = {
             "model_name": "mlp",
-            "mlflow_run_id": run.info.run_id,
             "n_features": int(X_fit.shape[1]),
             "hidden": cfg["hidden"],
             "dropout": cfg["dropout"],

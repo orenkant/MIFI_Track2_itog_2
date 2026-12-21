@@ -18,8 +18,9 @@ output "app_namespace" {
   value = module.kubernetes.app_namespace
 }
 
-output "api_service_account" {
-  value = module.kubernetes.api_service_account
+output "gateway_ip" {
+  description = "Внешний IP Gateway, его прописываю в spec.addresses"
+  value       = module.network.gateway_ip
 }
 
 output "cluster_location" {

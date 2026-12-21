@@ -21,7 +21,7 @@ module "kubernetes" {
 
   project_id  = var.project_id
   region      = var.region
-  zone        = var.zone
+  location    = var.location
   name        = var.name
   environment = var.environment
 
@@ -43,13 +43,14 @@ module "kubernetes" {
 module "monitoring" {
   source = "../../modules/monitoring"
 
-  project_id         = var.project_id
-  name               = var.name
-  environment        = var.environment
-  cluster_name       = module.kubernetes.cluster_name
-  app_namespace      = module.kubernetes.app_namespace
-  notification_email = var.notification_email
-  billing_account    = var.billing_account
-  budget_usd         = var.budget_usd
-  uptime_host        = var.uptime_host
+  project_id          = var.project_id
+  name                = var.name
+  environment         = var.environment
+  cluster_name        = module.kubernetes.cluster_name
+  app_namespace       = module.kubernetes.app_namespace
+  notification_email  = var.notification_email
+  billing_account     = var.billing_account
+  budget_usd          = var.budget_usd
+  enable_uptime_check = var.enable_uptime_check
+  uptime_host         = module.network.gateway_ip
 }

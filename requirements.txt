@@ -10,6 +10,7 @@ PyYAML==6.0.3
 great_expectations==1.24.1
 mlflow==3.18.0
 requests==2.34.2
+tabulate==0.10.0
 torch==2.15.0+cpu
 onnx==1.23.2
 onnxscript==0.7.2

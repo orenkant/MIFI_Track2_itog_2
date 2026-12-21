@@ -156,19 +156,19 @@ resource "google_monitoring_alert_policy" "api_error_logs" {
   }
 }
 
-# проверка доступности API снаружи, включается, когда известен адрес Ingress
+# проверка доступности API снаружи через Gateway; включаю после деплоя,
+# иначе алерт сработает, пока приложения ещё нет
 resource "google_monitoring_uptime_check_config" "api" {
-  count        = var.uptime_host == "" ? 0 : 1
+  count        = var.enable_uptime_check ? 1 : 0
   project      = var.project_id
-  display_name = "${var.name}: /health"
+  display_name = "${var.name}: /api/health"
   timeout      = "10s"
   period       = "60s"
 
   http_check {
-    path         = "/health"
-    port         = 443
-    use_ssl      = true
-    validate_ssl = var.uptime_validate_ssl
+    path    = "/api/health"
+    port    = 80
+    use_ssl = false
   }
 
   monitored_resource {
@@ -181,7 +181,7 @@ resource "google_monitoring_uptime_check_config" "api" {
 }
 
 resource "google_monitoring_alert_policy" "uptime" {
-  count        = var.uptime_host == "" ? 0 : 1
+  count        = var.enable_uptime_check ? 1 : 0
   project      = var.project_id
   display_name = "${var.name}: API недоступен"
   combiner     = "OR"

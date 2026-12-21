@@ -5,7 +5,7 @@ metadata:
   labels:
     app: credit-scoring-api
 spec:
-  replicas: 2
+  # replicas не задаю: числом подов управляет HPA, иначе каждый apply сбрасывал бы его
   revisionHistoryLimit: 5
   # новый под считается готовым, только если 5 секунд подряд проходит readiness
   minReadySeconds: 5

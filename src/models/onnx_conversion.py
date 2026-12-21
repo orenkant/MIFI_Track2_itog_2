@@ -39,6 +39,8 @@ class PreprocessLayer(nn.Module):
         num = ct.named_transformers_["num"].named_steps
         cat = ct.named_transformers_["cat"].named_steps
 
+        # логарифм сумм включается параметром nn.log_amounts при обучении
+        self.log_amounts = "log" in money
         self.register_buffer("money_median", _buf(money["imputer"].statistics_))
         self.register_buffer("money_mean", _buf(money["scaler"].mean_))
         self.register_buffer("money_scale", _buf(money["scaler"].scale_))
@@ -93,7 +95,8 @@ class PreprocessLayer(nn.Module):
 
         money = torch.stack([column(c) for c in MONEY_FEATURES], 1)
         money = torch.where(torch.isnan(money), self.money_median, money)
-        money = torch.sign(money) * torch.log1p(money.abs())
+        if self.log_amounts:
+            money = torch.sign(money) * torch.log1p(money.abs())
         money = (money - self.money_mean) / self.money_scale
 
         other = torch.stack([column(c) for c in OTHER_NUMERIC], 1)
