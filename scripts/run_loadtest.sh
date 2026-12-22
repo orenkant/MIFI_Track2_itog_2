@@ -3,10 +3,11 @@
 # Число подов API фиксирую через HPA (min=max), после теста возвращаю как было.
 #   ./scripts/run_loadtest.sh <подов> <пользователей> <длительность> <метка>
 #   ./scripts/run_loadtest.sh 2 100 3m kind
+# Подов auto - HPA не трогаю, так проверяю масштабирование (scripts/autoscale_test.sh).
 # Результат: reports/benchmark/loadtest_<метка>_r<подов>_u<пользователей>.csv
 set -euo pipefail
 
-REPLICAS="${1:?число подов API}"
+REPLICAS="${1:?число подов API или auto}"
 USERS="${2:?число пользователей Locust}"
 DURATION="${3:?длительность, например 3m}"
 TAG="${4:?метка прогона}"
@@ -17,22 +18,24 @@ LOCUST_IMAGE=locustio/locust:2.47.0
 
 cd "$(dirname "$0")/.."
 
-ORIG_MIN="$(kubectl -n "$APP_NS" get hpa credit-scoring-api -o jsonpath='{.spec.minReplicas}')"
-ORIG_MAX="$(kubectl -n "$APP_NS" get hpa credit-scoring-api -o jsonpath='{.spec.maxReplicas}')"
-restore() {
-  kubectl -n "$APP_NS" patch hpa credit-scoring-api --type merge \
-    -p "{\"spec\":{\"minReplicas\":${ORIG_MIN},\"maxReplicas\":${ORIG_MAX}}}" >/dev/null
-}
-trap restore EXIT
+if [[ "$REPLICAS" != "auto" ]]; then
+  ORIG_MIN="$(kubectl -n "$APP_NS" get hpa credit-scoring-api -o jsonpath='{.spec.minReplicas}')"
+  ORIG_MAX="$(kubectl -n "$APP_NS" get hpa credit-scoring-api -o jsonpath='{.spec.maxReplicas}')"
+  restore() {
+    kubectl -n "$APP_NS" patch hpa credit-scoring-api --type merge \
+      -p "{\"spec\":{\"minReplicas\":${ORIG_MIN},\"maxReplicas\":${ORIG_MAX}}}" >/dev/null
+  }
+  trap restore EXIT
 
-kubectl -n "$APP_NS" patch hpa credit-scoring-api --type merge \
-  -p "{\"spec\":{\"minReplicas\":${REPLICAS},\"maxReplicas\":${REPLICAS}}}" >/dev/null
-for _ in $(seq 1 60); do
-  ready="$(kubectl -n "$APP_NS" get deploy credit-scoring-api -o jsonpath='{.status.readyReplicas}')"
-  [[ "${ready:-0}" == "$REPLICAS" ]] && break
-  sleep 5
-done
-echo "Подов API: ${ready:-0}"
+  kubectl -n "$APP_NS" patch hpa credit-scoring-api --type merge \
+    -p "{\"spec\":{\"minReplicas\":${REPLICAS},\"maxReplicas\":${REPLICAS}}}" >/dev/null
+  for _ in $(seq 1 60); do
+    ready="$(kubectl -n "$APP_NS" get deploy credit-scoring-api -o jsonpath='{.status.readyReplicas}')"
+    [[ "${ready:-0}" == "$REPLICAS" ]] && break
+    sleep 5
+  done
+  echo "Подов API: ${ready:-0}"
+fi
 
 # ключ API беру из того же Secret, что у приложения
 SECRET="$(kubectl -n "$APP_NS" get deploy credit-scoring-api \

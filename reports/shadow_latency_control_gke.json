@@ -1,0 +1,30 @@
+{
+  "shadow_int8": [
+    {
+      "server_p95_ms_a": 40.49,
+      "server_p95_ms_b": 74.24
+    },
+    {
+      "server_p95_ms_a": 43.67,
+      "server_p95_ms_b": 58.57
+    },
+    {
+      "server_p95_ms_a": 42.37,
+      "server_p95_ms_b": 52.65
+    }
+  ],
+  "control_fp32": [
+    {
+      "server_p95_ms_a": 41.42,
+      "server_p95_ms_b": 63.31
+    },
+    {
+      "server_p95_ms_a": 40.06,
+      "server_p95_ms_b": 56.08
+    },
+    {
+      "server_p95_ms_a": 39.8,
+      "server_p95_ms_b": 60.61
+    }
+  ]
+}

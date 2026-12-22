@@ -1,0 +1,36 @@
+{
+  "mode": "ab",
+  "version_a": "mlp-v1",
+  "version_b": "mlp-v1-int8",
+  "routed_as_expected": 1.0,
+  "srm_p_value": 0.9485,
+  "a": {
+    "n": 2994,
+    "roc_auc": 0.7759,
+    "recall": 0.5177,
+    "precision": 0.5498,
+    "predicted_default_rate": 0.2047,
+    "actual_default_rate": 0.2174,
+    "latency_p50_ms": 27.39,
+    "latency_p95_ms": 49.12
+  },
+  "b": {
+    "n": 2999,
+    "roc_auc": 0.7756,
+    "recall": 0.48,
+    "precision": 0.5567,
+    "predicted_default_rate": 0.1941,
+    "actual_default_rate": 0.2251,
+    "latency_p50_ms": 27.1,
+    "latency_p95_ms": 48.82
+  },
+  "auc_diff": -0.0003,
+  "auc_diff_ci95": [
+    -0.0293,
+    0.0278
+  ],
+  "default_rate_p_value": 0.3045,
+  "auc_margin": 0.02,
+  "b_not_worse": false,
+  "verdict": "разница не значима, но интервал шире допуска: данных мало для вывода"
+}

@@ -33,3 +33,6 @@ reports/drift/*.html
 airflow/.env
 airflow/work/
 airflow/logs/
+
+# дампы памяти упавших процессов
+core.[0-9]*
