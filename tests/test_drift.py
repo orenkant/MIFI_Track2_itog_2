@@ -54,3 +54,18 @@ def test_make_batches_plan(df):
     assert all(len(b) == 200 for _, b in batches)
     again = make_batches(df, weeks, 200, date(2026, 11, 2), seed=1)
     pd.testing.assert_frame_equal(batches[1][1], again[1][1])
+
+
+def test_params_readable_by_dvc():
+    # DVC не принимает даты в params.yaml, поэтому start_date записан строкой
+    import yaml
+
+    def walk(value):
+        if isinstance(value, dict):
+            return all(walk(v) for v in value.values())
+        if isinstance(value, list):
+            return all(walk(v) for v in value)
+        return value is None or isinstance(value, (str, int, float, bool))
+
+    with open("params.yaml") as f:
+        assert walk(yaml.safe_load(f))

@@ -107,7 +107,10 @@ jobs:
         run: bandit -r src frontend scripts loadtest -ll
       # зависимости образов и обучения; инструменты разработки (dvc, линтеры) в образы не идут
       - name: pip-audit (зависимости)
-        run: pip-audit -r requirements.txt -r frontend/requirements.txt -r requirements-monitoring.txt -r deployment/docker/requirements-benchmark.txt
+        run: |
+          pip-audit -r requirements.txt -r frontend/requirements.txt -r deployment/docker/requirements-benchmark.txt
+          # у отчётов дрифта pandas 2, вместе с остальными файлами зависимости не разрешатся
+          pip-audit -r requirements-monitoring.txt
       # манифесты проверяю после kustomize: так видно ровно то, что уйдёт в кластер
       - name: Рендер манифестов
         run: |

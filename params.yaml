@@ -105,7 +105,7 @@ monitoring:
   simulation:
     seed: 42
     batch_size: 1000
-    start_date: 2026-11-02
+    start_date: "2026-11-02"
     weeks:
       - {scenario: stable}
       - {scenario: stable}
