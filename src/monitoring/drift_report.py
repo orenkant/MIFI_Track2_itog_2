@@ -192,6 +192,10 @@ def main():
     parser.add_argument("batches", nargs="+", help="CSV с новыми клиентами")
     parser.add_argument("--params", default="params.yaml")
     parser.add_argument("--baseline", default="metrics_nn.json")
+    # по умолчанию модель из DVC; DAG переобучения передаёт текущий champion
+    parser.add_argument("--model", default="models/nn/pipeline.onnx")
+    parser.add_argument("--meta", default="models/nn/meta.json")
+    parser.add_argument("--reference", help="эталон, по умолчанию из params.yaml")
     parser.add_argument("--out-dir", default="reports/drift")
     parser.add_argument("--workspace", help="каталог workspace Evidently UI")
     parser.add_argument("--api-url", help="оценивать через API, а не локальной моделью")
@@ -207,8 +211,11 @@ def main():
     with open(args.baseline) as f:
         baseline = json.load(f)
 
-    scorer = ApiScorer(args.api_url, args.api_key) if args.api_url else LocalScorer()
-    reference = add_predictions(pd.read_csv(cfg["reference"]), scorer)
+    if args.api_url:
+        scorer = ApiScorer(args.api_url, args.api_key)
+    else:
+        scorer = LocalScorer(args.model, args.meta)
+    reference = add_predictions(pd.read_csv(args.reference or cfg["reference"]), scorer)
 
     workspace = project = None
     if args.workspace:

@@ -21,6 +21,7 @@ from scipy import stats
 from sklearn.metrics import precision_score, recall_score, roc_auc_score
 
 from src.data.columns import FEATURE_COLS, TARGET
+from src.models.metrics import bootstrap_auc_diff
 
 
 def client_id(i, salt="ab"):
@@ -56,19 +57,6 @@ def send(df, url, api_key, workers=8):
     out = df.copy()
     out["model_version"], out["proba"], out["latency_ms"] = zip(*results)
     return out
-
-
-def bootstrap_auc_diff(y_a, p_a, y_b, p_b, n_boot, rng, paired=False):
-    """95% интервал разницы ROC-AUC (B - A) бутстрепом."""
-    diffs = []
-    for _ in range(n_boot):
-        ia = rng.integers(0, len(y_a), len(y_a))
-        ib = ia if paired else rng.integers(0, len(y_b), len(y_b))
-        if len(np.unique(y_a[ia])) < 2 or len(np.unique(y_b[ib])) < 2:
-            continue
-        diffs.append(roc_auc_score(y_b[ib], p_b[ib]) - roc_auc_score(y_a[ia], p_a[ia]))
-    low, high = np.percentile(diffs, [2.5, 97.5])
-    return round(float(low), 4), round(float(high), 4)
 
 
 def two_proportions(k_a, n_a, k_b, n_b):

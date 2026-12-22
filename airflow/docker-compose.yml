@@ -1,0 +1,130 @@
+# Airflow (LocalExecutor, Postgres), MLflow и Evidently UI для DAG переобучения.
+# Запуск: scripts/airflow_up.sh (создаёт airflow/.env с ключами и поднимает сервисы).
+# Все порты только на 127.0.0.1: вход в Airflow без пароля, это стенд для разработки.
+x-airflow: &airflow
+  image: credit-scoring-airflow:dev
+  build:
+    context: ..
+    dockerfile: deployment/docker/airflow.Dockerfile
+  user: "${AIRFLOW_UID:-50000}:0"
+  env_file: .env
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD}@postgres/airflow
+    # FileSensor ищет батчи относительно каталога проекта
+    AIRFLOW_CONN_FS_DEFAULT: '{"conn_type": "fs", "extra": {"path": "/opt/airflow/project"}}'
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    MLFLOW_DISABLE_AGENT_HINT: "1"
+    DO_NOT_TRACK: "1"
+  volumes:
+    - ../data:/opt/airflow/project/data:ro
+    - ../models/nn:/opt/airflow/project/models/nn:ro
+    - ./dags:/opt/airflow/dags:ro
+    - ./work:/opt/airflow/work
+    - ./logs:/opt/airflow/logs
+  depends_on: &airflow-depends
+    postgres:
+      condition: service_healthy
+    mlflow:
+      condition: service_healthy
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    image: postgres:17.7-alpine@sha256:bb377b7239d2774ac8cc76f481596ce96c5a6b5e9d141f6d0a0ee371a6e7c0f2
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+
+  # реестр моделей для DAG; файлы версий хранит сам сервер (--serve-artifacts)
+  mlflow:
+    image: credit-scoring-airflow:dev
+    user: "${AIRFLOW_UID:-50000}:0"
+    # entrypoint образа Airflow превращает команду в подкоманду airflow
+    entrypoint: ["/opt/venvs/train/bin/mlflow"]
+    command:
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --artifacts-destination=/mlflow/artifacts
+      - --serve-artifacts
+      - --allowed-hosts=mlflow:5000,localhost:5000,127.0.0.1:5000
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ./work/mlflow:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      retries: 12
+    security_opt:
+      - no-new-privileges:true
+
+  # дашборд по отчётам дрифта, которые строит DAG
+  evidently:
+    image: credit-scoring-airflow:dev
+    user: "${AIRFLOW_UID:-50000}:0"
+    environment:
+      DO_NOT_TRACK: "1"
+    entrypoint: ["/opt/venvs/monitoring/bin/evidently"]
+    command: ["ui", "--workspace", "/opt/airflow/work/evidently", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8002:8000"
+    volumes:
+      - ./work:/opt/airflow/work
+    security_opt:
+      - no-new-privileges:true
+
+  airflow-init:
+    <<: *airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["bash", "-c", "mkdir -p /opt/airflow/work/evidently && airflow db migrate"]
+    restart: "no"
+
+  airflow-apiserver:
+    <<: *airflow
+    command: ["airflow", "api-server"]
+    ports:
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/v2/version')"]
+      interval: 10s
+      retries: 12
+    depends_on:
+      <<: *airflow-depends
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-scheduler:
+    <<: *airflow
+    command: ["airflow", "scheduler"]
+    depends_on:
+      <<: *airflow-depends
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-dag-processor:
+    <<: *airflow
+    command: ["airflow", "dag-processor"]
+    depends_on:
+      <<: *airflow-depends
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:

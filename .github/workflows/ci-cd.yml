@@ -37,8 +37,8 @@ jobs:
       - run: pip install flake8==7.5.0 black==26.10.1 pyyaml==6.0.3
       - name: flake8 и black
         run: |
-          flake8 src tests frontend scripts loadtest
-          black --check --diff src tests frontend scripts loadtest
+          flake8 src tests frontend scripts loadtest airflow/dags
+          black --check --diff src tests frontend scripts loadtest airflow/dags
       - name: shellcheck
         run: shellcheck scripts/*.sh infrastructure/scripts/*.sh
       - name: promtool (алерты Prometheus и их тесты)
@@ -86,6 +86,13 @@ jobs:
           python -m venv "$RUNNER_TEMP/monitoring"
           "$RUNNER_TEMP/monitoring/bin/pip" install -r requirements-monitoring.txt
           "$RUNNER_TEMP/monitoring/bin/python" -m pytest -v tests/test_drift_report.py
+      # DAG переобучения: Airflow с его constraints в своём venv, как в образе
+      - name: pytest DAG (Airflow)
+        run: |
+          python -m venv "$RUNNER_TEMP/airflow"
+          "$RUNNER_TEMP/airflow/bin/pip" install "apache-airflow==3.4.1" pytest==9.2.0 \
+            --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.14.txt
+          "$RUNNER_TEMP/airflow/bin/python" -m pytest -v tests/test_dag.py
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -104,7 +111,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install bandit==1.9.4 pip-audit==2.10.1
       - name: Bandit (код)
-        run: bandit -r src frontend scripts loadtest -ll
+        run: bandit -r src frontend scripts loadtest airflow/dags -ll
       # зависимости образов и обучения; инструменты разработки (dvc, линтеры) в образы не идут
       - name: pip-audit (зависимости)
         # как у Trivy (ignore-unfixed): уязвимость без исправленной версии не блокирует сборку.

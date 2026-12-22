@@ -6,9 +6,9 @@ import pytest
 import yaml
 
 from src.models.registry import gain
+from src.models.metrics import bootstrap_auc_diff
 from src.monitoring.ab_test import (
     analyze_ab,
-    bootstrap_auc_diff,
     client_id,
     expected_variant,
     two_proportions,

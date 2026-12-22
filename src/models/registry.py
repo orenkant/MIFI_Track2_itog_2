@@ -9,6 +9,7 @@ promote - по отчёту A/B или shadow (src/monitoring/ab_test.py): ес�
 
 import argparse
 import json
+import os
 
 import yaml
 
@@ -27,7 +28,7 @@ def client(params_path):
 
     with open(params_path) as f:
         cfg = yaml.safe_load(f)["train"]["mlflow"]
-    mlflow.set_tracking_uri(cfg["tracking_uri"])
+    mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", cfg["tracking_uri"]))
     mlflow.set_experiment(cfg["experiment_name"])
     return mlflow, mlflow.MlflowClient()
 

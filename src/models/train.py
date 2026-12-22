@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import tempfile
 import time
 from pathlib import Path
@@ -276,7 +277,9 @@ def main():
     common = params["train"]
     mlflow_cfg = common["mlflow"]
 
-    mlflow.set_tracking_uri(mlflow_cfg["tracking_uri"])
+    mlflow.set_tracking_uri(
+        os.getenv("MLFLOW_TRACKING_URI", mlflow_cfg["tracking_uri"])
+    )
     mlflow.set_experiment(mlflow_cfg["experiment_name"])
 
     data = load_split(params["data"]["processed_dir"])

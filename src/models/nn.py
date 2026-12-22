@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import joblib
@@ -223,7 +224,9 @@ def main():
     y_fit, y_val = (d[TARGET].to_numpy(np.float32) for d in (fit, val))
     y_test = test[TARGET].to_numpy()
 
-    mlflow.set_tracking_uri(mlflow_cfg["tracking_uri"])
+    mlflow.set_tracking_uri(
+        os.getenv("MLFLOW_TRACKING_URI", mlflow_cfg["tracking_uri"])
+    )
     mlflow.set_experiment(mlflow_cfg["experiment_name"])
     with mlflow.start_run(run_name="mlp") as run:
         model, history = train_mlp(X_fit, y_fit, X_val, y_val, cfg)

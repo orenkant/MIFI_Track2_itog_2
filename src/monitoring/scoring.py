@@ -26,7 +26,7 @@ class LocalScorer:
         with open(meta_path) as f:
             meta = json.load(f)
         self.threshold = float(meta["threshold"])
-        self.model_version = meta["model_name"]
+        self.model_version = meta.get("model_version", meta["model_name"])
         self.model_md5 = file_md5(model_path)
 
     def predict_proba(self, df):

@@ -28,3 +28,8 @@ data/incoming/
 reports/evidently/
 reports/drift/*.html
 .venv-monitoring/
+
+# стенд Airflow: ключи, реестр MLflow, отчёты и логи задач
+airflow/.env
+airflow/work/
+airflow/logs/

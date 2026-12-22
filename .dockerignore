@@ -26,3 +26,8 @@ models/nn/*
 !models/nn/meta.json
 !models/nn/pipeline.onnx
 !models/nn/pipeline_int8.onnx
+
+# рабочие файлы стенда Airflow: реестр, отчёты, логи и ключи
+airflow/work/
+airflow/logs/
+airflow/.env

@@ -31,7 +31,7 @@
 - `performance_decay`: ROC-AUC упал больше чем на 0.05 относительно теста (0.7756 из `metrics_nn.json`);
 - `concept_drift`: признаки и предсказания на месте, а качество упало или сдвинулась калибровка (доля дефолтов минус средняя вероятность) больше чем на 0.05 относительно train.
 
-Если статус не `ok`, ставится `retrain_recommended`. Этот файл будет читать DAG переобучения на этапе 7.
+Если статус не `ok`, ставится `retrain_recommended`. Этот файл читает DAG переобучения (`docs/retraining.md`).
 
 Evidently 0.7.23 не импортируется с pandas 3, а весь остальной проект на pandas 3.1. Поэтому у отчётов своё окружение: `requirements-monitoring.txt` с pandas 2.3 и образ `deployment/docker/monitoring.Dockerfile`. Тесты отчёта в CI идут в отдельном venv.
 
@@ -141,4 +141,4 @@ v1 mlp-v1 md5 dce6a63ddfe37cfddb7e8fa0436bbfcd ROC-AUC 0.7756 алиасы ['cha
 v2 mlp-v1-int8 md5 08041557233718a158b87f8ce050c1fd ROC-AUC 0.7754 алиасы ['challenger']
 ```
 
-Через этот же реестр на этапе 7 пойдёт модель после переобучения.
+По той же схеме алиасов работает реестр DAG переобучения (`docs/retraining.md`), только MLflow там свой, на сервере из `airflow/docker-compose.yml`.

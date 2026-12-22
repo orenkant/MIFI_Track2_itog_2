@@ -30,3 +30,16 @@ def compute_metrics(y_true, y_proba, threshold=0.5):
         "f1": f1_score(y_true, y_pred, zero_division=0),
         "accuracy": accuracy_score(y_true, y_pred),
     }
+
+
+def bootstrap_auc_diff(y_a, p_a, y_b, p_b, n_boot, rng, paired=False):
+    """95% интервал разницы ROC-AUC (B - A) бутстрепом."""
+    diffs = []
+    for _ in range(n_boot):
+        ia = rng.integers(0, len(y_a), len(y_a))
+        ib = ia if paired else rng.integers(0, len(y_b), len(y_b))
+        if len(np.unique(y_a[ia])) < 2 or len(np.unique(y_b[ib])) < 2:
+            continue
+        diffs.append(roc_auc_score(y_b[ib], p_b[ib]) - roc_auc_score(y_a[ia], p_a[ia]))
+    low, high = np.percentile(diffs, [2.5, 97.5])
+    return round(float(low), 4), round(float(high), 4)

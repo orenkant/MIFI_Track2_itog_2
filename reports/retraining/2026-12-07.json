@@ -1,0 +1,1 @@
+{"batch": "2026-12-07", "champion_before": "mlp-v2", "drift_status": "concept_drift", "batch_roc_auc": 0.726, "retrain": true, "reasons": ["дрифт: concept_drift"], "candidate": "mlp-v4", "champion_roc_auc": 0.711, "candidate_roc_auc": 0.7354, "auc_diff_ci95": [-0.0022, 0.0502], "promoted": false}
