@@ -1,0 +1,23 @@
+# Вторая версия модели (B) для A/B и shadow. Deployment создаёт scripts/model_experiment.sh
+# из stable с другим образом и меткой track=b, поэтому здесь только Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit-scoring-api-b
+  annotations:
+    checkov.io/skip1: CKV_K8S_21=namespace задаёт scripts/model_experiment.sh
+  labels:
+    app: credit-scoring-api
+    app.kubernetes.io/part-of: credit-scoring
+spec:
+  type: ClusterIP
+  selector:
+    app: credit-scoring-api
+    track: b
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+    - name: metrics
+      port: 9000
+      targetPort: metrics

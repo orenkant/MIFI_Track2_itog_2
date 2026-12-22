@@ -157,6 +157,11 @@ async def observe_request(request, call_next):
                         "duration_ms": round(elapsed * 1000, 2),
                         "batch_size": getattr(request.state, "batch_size", None),
                         "model_version": getattr(request.state, "model_version", None),
+                        "default_probability": getattr(
+                            request.state, "probability", None
+                        ),
+                        "client_id": request.headers.get("x-client-id", "")[:64]
+                        or None,
                     }
                 },
             )

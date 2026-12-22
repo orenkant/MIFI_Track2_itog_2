@@ -80,6 +80,12 @@ jobs:
         run: python -m src.data.validation tests/data/sample.csv --report reports/ci_validation_report.json
       - name: pytest
         run: pytest -v
+      # Evidently 0.7 не работает с pandas 3, его тесты идут в отдельном venv
+      - name: pytest отчёта дрифта (Evidently)
+        run: |
+          python -m venv "$RUNNER_TEMP/monitoring"
+          "$RUNNER_TEMP/monitoring/bin/pip" install -r requirements-monitoring.txt
+          "$RUNNER_TEMP/monitoring/bin/python" -m pytest -v tests/test_drift_report.py
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -101,7 +107,7 @@ jobs:
         run: bandit -r src frontend scripts loadtest -ll
       # зависимости образов и обучения; инструменты разработки (dvc, линтеры) в образы не идут
       - name: pip-audit (зависимости)
-        run: pip-audit -r requirements.txt -r frontend/requirements.txt -r deployment/docker/requirements-benchmark.txt
+        run: pip-audit -r requirements.txt -r frontend/requirements.txt -r requirements-monitoring.txt -r deployment/docker/requirements-benchmark.txt
       # манифесты проверяю после kustomize: так видно ровно то, что уйдёт в кластер
       - name: Рендер манифестов
         run: |
@@ -110,7 +116,7 @@ jobs:
             cp "deployment/kubernetes/overlays/$env/secrets.env.example" "deployment/kubernetes/overlays/$env/secrets.env"
             kubectl kustomize "deployment/kubernetes/overlays/$env" > "$RUNNER_TEMP/k8s/$env.yaml"
           done
-          cp deployment/kubernetes/platform/*.yaml "$RUNNER_TEMP/k8s/"
+          cp deployment/kubernetes/platform/*.yaml deployment/kubernetes/experiments/*.yaml "$RUNNER_TEMP/k8s/"
           kubectl kustomize deployment/monitoring > "$RUNNER_TEMP/k8s/monitoring.yaml"
       - name: checkov (Terraform, Kubernetes, Dockerfile)
         run: |
@@ -139,7 +145,7 @@ jobs:
       - name: dvc pull модели
         run: |
           pip install dvc==3.67.1 dvc-gs==3.1.0
-          dvc pull models/nn/pipeline.onnx
+          dvc pull models/nn/pipeline.onnx models/nn/pipeline_int8.onnx
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -152,6 +158,19 @@ jobs:
           load: true
           cache-from: type=gha,scope=api
           cache-to: type=gha,scope=api,mode=max
+      # версия B для A/B и shadow: тот же образ с INT8-моделью
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deployment/docker/api.Dockerfile
+          build-args: |
+            MODEL_SOURCE=local
+            MODEL_FILE=models/nn/pipeline_int8.onnx
+            MODEL_VERSION=mlp-v1-int8
+            GIT_SHA=${{ github.sha }}
+          tags: credit-scoring-api:dev-int8
+          load: true
+          cache-from: type=gha,scope=api
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -163,7 +182,7 @@ jobs:
           cache-to: type=gha,scope=frontend,mode=max
       - name: Размер образов
         run: docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep credit-scoring | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: docker save credit-scoring-api:dev credit-scoring-frontend:dev | gzip > images.tar.gz
+      - run: docker save credit-scoring-api:dev credit-scoring-api:dev-int8 credit-scoring-frontend:dev | gzip > images.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: images
@@ -239,6 +258,14 @@ jobs:
           kind load docker-image credit-scoring-api:canary --name credit-scoring
           scripts/render_release.sh local credit-scoring-api:canary credit-scoring-frontend:dev > "$RUNNER_TEMP/release.yaml"
           KUBECONFIG="$RUNNER_TEMP/ci-kubeconfig" scripts/canary_release.sh "$RUNNER_TEMP/release.yaml"
+
+          # A/B и shadow с INT8-версией, тоже с правами CI
+          kind load docker-image credit-scoring-api:dev-int8 --name credit-scoring
+          export KUBECONFIG="$RUNNER_TEMP/ci-kubeconfig"
+          scripts/model_experiment.sh local ab credit-scoring-api:dev-int8
+          scripts/model_experiment.sh local shadow credit-scoring-api:dev-int8
+          scripts/model_experiment.sh local stop
+          python3 scripts/release_check.py --url "$BASE_URL" --api-key "$API_KEY" --requests 50 --title "После эксперимента"
       - name: Состояние кластера
         if: failure()
         run: |
@@ -260,6 +287,7 @@ jobs:
     outputs:
       api_image: ${{ steps.push.outputs.api_image }}
       frontend_image: ${{ steps.push.outputs.frontend_image }}
+      api_int8_image: ${{ steps.push.outputs.api_int8_image }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -274,14 +302,16 @@ jobs:
       - id: push
         run: |
           gcloud auth configure-docker "${REGISTRY%%/*}" --quiet
-          for name in api frontend; do
+          # api-int8 - версия B для scripts/model_experiment.sh
+          docker tag credit-scoring-api:dev-int8 credit-scoring-api-int8:dev
+          for name in api api-int8 frontend; do
             docker tag "credit-scoring-$name:dev" "$REGISTRY/$name:$GITHUB_SHA"
             docker push "$REGISTRY/$name:$GITHUB_SHA"
             # у образа из архива первым в RepoDigests идёт локальное имя, беру только digest
             repo_digest="$(docker inspect --format '{{index .RepoDigests 0}}' "$REGISTRY/$name:$GITHUB_SHA")"
             digest="$REGISTRY/$name@${repo_digest#*@}"
             [[ "$digest" =~ @sha256:[0-9a-f]{64}$ ]] || { echo "::error::Не получил digest: $repo_digest"; exit 1; }
-            echo "${name}_image=$digest" >> "$GITHUB_OUTPUT"
+            echo "${name//-/_}_image=$digest" >> "$GITHUB_OUTPUT"
             echo "$name: \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
           done
 

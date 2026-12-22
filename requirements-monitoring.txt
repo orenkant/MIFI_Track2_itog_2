@@ -1,0 +1,10 @@
+# отчёты дрифта (Evidently). Отдельно от requirements.txt: evidently 0.7.23
+# не импортируется с pandas 3, поэтому здесь pandas 2.3
+evidently==0.7.23
+pandas==2.3.3
+numpy==2.5.4
+scikit-learn==1.9.1
+onnxruntime==1.32.0
+requests==2.34.2
+PyYAML==6.0.3
+pytest==9.2.0

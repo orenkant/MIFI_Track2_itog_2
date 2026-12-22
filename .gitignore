@@ -22,3 +22,9 @@ crash.log
 deployment/kubernetes/overlays/*/secrets.env
 # временные обёртки scripts/render_release.sh
 deployment/kubernetes/.release-*
+
+# поток новых клиентов (python -m src.monitoring.simulate) и workspace Evidently UI
+data/incoming/
+reports/evidently/
+reports/drift/*.html
+.venv-monitoring/

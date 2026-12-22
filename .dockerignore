@@ -25,3 +25,4 @@ models/*
 models/nn/*
 !models/nn/meta.json
 !models/nn/pipeline.onnx
+!models/nn/pipeline_int8.onnx

@@ -31,7 +31,7 @@ Prometheus собирает их через ServiceMonitor с метки `track`
 
 API запускается через `src/api/serve.py`, поэтому JSON идёт с первой строки, включая сообщения uvicorn и предупреждения Python. Это понадобилось после первого деплоя в staging. Uvicorn писал стартовые строки текстом в stderr, GKE пометил их как ERROR, и сработал алерт Cloud Monitoring по ошибкам в логах.
 
-На каждый запрос API пишет одну строку JSON: `severity`, `route`, `status`, `duration_ms`, `batch_size`, `model_version`. При необработанной ошибке добавляется `traceback`. Пробы `/health` и `/ready` не логируются.
+На каждый запрос API пишет одну строку JSON: `severity`, `route`, `status`, `duration_ms`, `batch_size`, `model_version`. Для `/predict` ещё вероятность дефолта и `client_id` из заголовка `x-client-id`, по ним сравниваются версии в shadow ([drift.md](drift.md)). При необработанной ошибке добавляется `traceback`. Пробы `/health` и `/ready` не логируются.
 
 Alloy читает логи через API Kubernetes, без hostPath на узлах, и вешает метки `namespace`, `pod`, `app`, `track` и `level` (из `severity`). Остальные поля разбираются запросом: `{app="credit-scoring-api"} | json | duration_ms > 200`. В GKE те же строки попадают в Cloud Logging, и `severity` там тоже распознаётся. На этом построен алерт по ошибкам из Terraform.
 
@@ -39,7 +39,7 @@ Alloy читает логи через API Kubernetes, без hostPath на уз
 
 Три дашборда в папке Credit scoring, лежат как JSON в `deployment/monitoring/dashboards`, их подхватывает sidecar Grafana.
 
-- «API и модель»: RPS, доля 5xx, p50/p95/p99, p95 по stable и canary, предсказания по классам, доля дефолтов за час против 20% на тестовой выборке, тепловая карта вероятностей, время инференса, CPU и память подов, реплики HPA, перезапуски.
+- «API и модель»: RPS, доля 5xx, p50/p95/p99, p95 по stable, canary и версии B, предсказания по классам, доля дефолтов за час против 20% на тестовой выборке, тепловая карта вероятностей, время инференса, ряд по версиям модели для A/B и shadow, CPU и память подов, реплики HPA, перезапуски.
 - «Gateway и canary»: доля трафика на canary, 5xx у canary и stable, запросы, коды ответов и p95 по сервисам назначения.
 - «Логи»: записи по уровням, коды ответов и p95 по логам, ошибки и предупреждения, медленные запросы.
 

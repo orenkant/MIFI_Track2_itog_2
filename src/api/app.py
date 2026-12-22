@@ -167,6 +167,9 @@ def run_model(clients, request):
     version = state["model_version"]
     request.state.batch_size = len(clients)
     request.state.model_version = version
+    # для shadow и A/B: по client_id сопоставляю ответы двух версий в логах
+    if len(clients) == 1:
+        request.state.probability = round(float(proba[0]), 6)
     obs.BATCH.observe(len(clients))
     labels = (proba >= state["threshold"]).astype(int)
     for cls in (0, 1):

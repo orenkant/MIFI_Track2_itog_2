@@ -1,0 +1,57 @@
+{
+  "batch": "2026-12-07",
+  "n": 1000,
+  "model_version": "mlp",
+  "model_md5": "dce6a63ddfe37cfddb7e8fa0436bbfcd",
+  "data_drift": {
+    "detected": false,
+    "drifted_share": 0.0,
+    "drifted_features": [],
+    "warning_features": [],
+    "psi": {
+      "LIMIT_BAL": 0.025,
+      "SEX": 0.0001,
+      "EDUCATION": 0.004,
+      "MARRIAGE": 0.0003,
+      "AGE": 0.0146,
+      "PAY_0": 0.0071,
+      "PAY_2": 0.0087,
+      "PAY_3": 0.012,
+      "PAY_4": 0.005,
+      "PAY_5": 0.0047,
+      "PAY_6": 0.0042,
+      "BILL_AMT1": 0.0101,
+      "BILL_AMT2": 0.0313,
+      "BILL_AMT3": 0.012,
+      "BILL_AMT4": 0.0098,
+      "BILL_AMT5": 0.0105,
+      "BILL_AMT6": 0.0113,
+      "PAY_AMT1": 0.0147,
+      "PAY_AMT2": 0.0197,
+      "PAY_AMT3": 0.0099,
+      "PAY_AMT4": 0.027,
+      "PAY_AMT5": 0.0157,
+      "PAY_AMT6": 0.0065
+    }
+  },
+  "prediction_drift": {
+    "detected": false,
+    "psi": 0.0041,
+    "predicted_default_rate": 0.211,
+    "reference_rate": 0.2016
+  },
+  "quality": {
+    "roc_auc": 0.6793,
+    "baseline_roc_auc": 0.7756,
+    "auc_drop": 0.0963,
+    "recall": 0.3398,
+    "precision": 0.5829,
+    "actual_default_rate": 0.362,
+    "mean_probability": 0.2384,
+    "calibration_shift": 0.1399
+  },
+  "performance_decay": true,
+  "concept_drift": true,
+  "status": "concept_drift",
+  "retrain_recommended": true
+}

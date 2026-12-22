@@ -1,0 +1,23 @@
+{
+  "mode": "shadow",
+  "version_a": "mlp-v1",
+  "version_b": "mlp-v1-int8",
+  "sent": 5993,
+  "paired": 5993,
+  "mirrored_share": 1.0,
+  "mean_abs_diff": 0.00104,
+  "max_abs_diff": 0.02623,
+  "same_class_share": 0.9987,
+  "roc_auc_a": 0.7756,
+  "roc_auc_b": 0.7756,
+  "auc_diff": 0.0,
+  "auc_diff_ci95": [
+    -0.0001,
+    0.0001
+  ],
+  "server_p95_ms_a": 11.47,
+  "server_p95_ms_b": 11.48,
+  "auc_margin": 0.02,
+  "b_not_worse": true,
+  "verdict": "B не хуже A"
+}

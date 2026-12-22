@@ -361,7 +361,7 @@
     },
     {
       "type": "timeseries",
-      "title": "p95 по версиям (stable / canary)",
+      "title": "p95 по версиям (stable / canary / b)",
       "id": 12,
       "datasource": {
         "type": "prometheus",
@@ -692,11 +692,116 @@
     },
     {
       "type": "row",
+      "title": "Версии модели (A/B и shadow)",
+      "id": 26,
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Предсказаний в секунду по версиям",
+      "id": 27,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum by (model_version) (rate(model_predictions_total{namespace=\"$namespace\"}[5m]))",
+          "legendFormat": "{{model_version}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Доля дефолтов по версиям за 15 минут",
+      "id": 28,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 40,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum by (model_version) (increase(model_predictions_total{namespace=\"$namespace\", prediction=\"1\"}[15m])) / sum by (model_version) (increase(model_predictions_total{namespace=\"$namespace\"}[15m]))",
+          "legendFormat": "{{model_version}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Средняя вероятность дефолта по версиям",
+      "id": 29,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 40,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum by (model_version) (rate(model_default_probability_sum{namespace=\"$namespace\"}[5m])) / sum by (model_version) (rate(model_default_probability_count{namespace=\"$namespace\"}[5m]))",
+          "legendFormat": "{{model_version}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
       "title": "Ресурсы и масштабирование",
       "id": 21,
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 48,
         "w": 24,
         "h": 1
       },
@@ -713,7 +818,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 40,
+        "y": 49,
         "w": 12,
         "h": 8
       },
@@ -763,7 +868,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 40,
+        "y": 49,
         "w": 12,
         "h": 8
       },
@@ -804,7 +909,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 57,
         "w": 12,
         "h": 8
       },
@@ -852,7 +957,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 48,
+        "y": 57,
         "w": 12,
         "h": 8
       },

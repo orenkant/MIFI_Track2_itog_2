@@ -1,0 +1,76 @@
+# Эксперимент со второй версией модели в GKE: A/B, shadow или остановка.
+# Версия B - образ api-int8 коммита (его собирает и пушит ci-cd.yml).
+name: Model experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Окружение
+        type: choice
+        options: [staging, production]
+        required: true
+      mode:
+        description: Режим
+        type: choice
+        options: [ab, shadow, stop]
+        required: true
+      sha:
+        description: sha коммита с образом api-int8 (пусто - текущий коммит)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: credit-scoring-mlops
+  REGISTRY: us-central1-docker.pkg.dev/credit-scoring-mlops/credit-scoring
+  WIF_PROVIDER: projects/840048684354/locations/global/workloadIdentityPools/github/providers/github
+
+jobs:
+  experiment:
+    name: ${{ inputs.mode }} в ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    # с деплоем не пересекаюсь: релиз переписывает основной HTTPRoute
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      ENV_NAME: ${{ inputs.environment }}
+      MODE: ${{ inputs.mode }}
+      TARGET_SHA: ${{ inputs.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: gke
+        uses: ./.github/actions/gke-connect
+        with:
+          environment: ${{ inputs.environment }}
+          project_id: ${{ env.PROJECT_ID }}
+          wif_provider: ${{ env.WIF_PROVIDER }}
+      - if: steps.gke.outputs.available != 'true'
+        run: |
+          echo "::error::Кластер $ENV_NAME не запущен"
+          exit 1
+      - name: Образ версии B
+        if: inputs.mode != 'stop'
+        run: |
+          sha="$(tr -d '[:space:]' <<<"$TARGET_SHA")"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Нужен полный sha коммита"; exit 1; }
+          digest="$(gcloud artifacts docker images describe "$REGISTRY/api-int8:$sha" \
+            --format='value(image_summary.digest)')"
+          [[ -n "$digest" ]] || { echo "::error::Нет образа api-int8:$sha в реестре"; exit 1; }
+          echo "image_b=$REGISTRY/api-int8@$digest" >> "$GITHUB_ENV"
+      - name: Эксперимент
+        env:
+          BASE_URL: ${{ steps.gke.outputs.gateway_url }}
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          [[ -n "$API_KEY" ]] || { echo "::error::Нет секрета API_KEY в окружении $ENV_NAME"; exit 1; }
+          # namespace скрипт берёт из overlay, а kustomize без secrets.env не рендерит
+          printf 'API_KEY=%s\n' "$API_KEY" > "deployment/kubernetes/overlays/$ENV_NAME/secrets.env"
+          scripts/model_experiment.sh "$ENV_NAME" "$MODE" ${image_b:+"$image_b"}
+          echo "Эксперимент $MODE в $ENV_NAME: ${image_b:-остановлен}" >> "$GITHUB_STEP_SUMMARY"

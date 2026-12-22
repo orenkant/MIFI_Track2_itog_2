@@ -1,0 +1,44 @@
+# A/B: делю клиентов, а не запросы. Клиент с x-client-id, который кончается на 8-f
+# (половина hex-значений), всегда попадает на B, остальные - на stable через основной
+# маршрут. Заголовок x-model-variant: b - принудительно на B, для проверок.
+# Правило с заголовком приоритетнее общего правила основного маршрута.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: credit-scoring-api-ab
+  labels:
+    app.kubernetes.io/part-of: credit-scoring
+spec:
+  parentRefs:
+    - name: public
+      namespace: gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/
+          headers:
+            - name: x-client-id
+              type: RegularExpression
+              value: ".*[89a-f]$"
+      filters: &rewrite
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs: &variant-b
+        - name: credit-scoring-api-b
+          port: 8000
+      timeouts: &timeouts
+        request: 10s
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/
+          headers:
+            - name: x-model-variant
+              value: b
+      filters: *rewrite
+      backendRefs: *variant-b
+      timeouts: *timeouts

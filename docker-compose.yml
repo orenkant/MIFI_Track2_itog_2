@@ -21,6 +21,27 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  # версия B для A/B и shadow: INT8 той же сети (scripts/model_experiment.sh)
+  # docker compose --profile experiment build api-int8
+  api-int8:
+    image: credit-scoring-api:dev-int8
+    build:
+      context: .
+      dockerfile: deployment/docker/api.Dockerfile
+      args:
+        MODEL_SOURCE: ${MODEL_SOURCE:-dvc}
+        MODEL_FILE: models/nn/pipeline_int8.onnx
+        MODEL_VERSION: mlp-v1-int8
+        GIT_SHA: ${GIT_SHA:-dev}
+      secrets:
+        - gcp_credentials
+    profiles: [experiment]
+    ports:
+      - "8002:8000"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
   frontend:
     image: credit-scoring-frontend:dev
     build:
@@ -33,6 +54,42 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+  # мониторинг дрифта: docker compose --profile monitoring up -d evidently
+  # отчёт по батчам: docker compose run --rm drift data/incoming/2026-11-02.csv
+  evidently:
+    image: credit-scoring-monitoring:dev
+    build:
+      context: .
+      dockerfile: deployment/docker/monitoring.Dockerfile
+    profiles: [monitoring]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./reports/evidently:/app/reports/evidently
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  drift:
+    image: credit-scoring-monitoring:dev
+    profiles: [monitoring]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    entrypoint: ["python", "-m", "src.monitoring.drift_report", "--workspace", "reports/evidently"]
+    volumes:
+      - ./data:/app/data:ro
+      - ./models/nn:/app/models/nn:ro
+      - ./params.yaml:/app/params.yaml:ro
+      - ./metrics_nn.json:/app/metrics_nn.json:ro
+      - ./reports:/app/reports
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
 
 secrets:
   gcp_credentials:

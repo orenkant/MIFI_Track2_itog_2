@@ -194,6 +194,20 @@ def test_json_log_format():
     assert entry["route"] == "/predict" and entry["status"] == 500
 
 
+def test_request_log_has_client_and_probability(client, caplog):
+    with caplog.at_level(logging.INFO, logger="api"):
+        body = client.post(
+            "/predict", json=EXAMPLE, headers={"x-client-id": "c1"}
+        ).json()
+    fields = [getattr(r, "fields", {}) for r in caplog.records]
+    entry = next(x for x in fields if x.get("route") == "/predict")
+    assert entry["client_id"] == "c1"
+    assert entry["default_probability"] == pytest.approx(
+        body["default_probability"], abs=1e-6
+    )
+    assert entry["model_version"] == "test-v1"
+
+
 def test_series_exist_before_first_request(client):
     labels = {"method": "POST", "route": "/predict_batch"}
     assert (

@@ -88,3 +88,35 @@ nn:
   batch_size: 256
   max_epochs: 100
   patience: 10
+
+# мониторинг дрифта (этап 6)
+monitoring:
+  reference: data/processed/train.csv
+  # PSI по каждому признаку и по вероятности дефолта
+  drift_method: psi
+  drift_threshold: 0.2
+  # PSI от 0.1 до 0.2 - признак на грани, только в отчёт
+  drift_warning: 0.1
+  # дрифт данных, если сдвинулись хотя бы два признака из 23
+  min_drifted_features: 2
+  # качество на размеченном батче против теста (metrics_nn.json)
+  max_auc_drop: 0.05
+  max_calibration_gap: 0.05
+  simulation:
+    seed: 42
+    batch_size: 1000
+    start_date: 2026-11-02
+    weeks:
+      - {scenario: stable}
+      - {scenario: stable}
+      - {scenario: covariate, risky_share: 0.4, limit_factor: 0.9}
+      - {scenario: covariate, risky_share: 0.5, limit_factor: 0.7}
+      - {scenario: concept, flip_share: 0.3}
+      - {scenario: concept, flip_share: 0.6}
+  # A/B и shadow второй версии модели (src/monitoring/ab_test.py)
+  experiment:
+    seed: 42
+    bootstrap: 1000
+    # B не хуже A, если нижняя граница 95% интервала разницы ROC-AUC выше -0.02
+    auc_margin: 0.02
+    loki_delay: 20
