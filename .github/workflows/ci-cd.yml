@@ -107,8 +107,11 @@ jobs:
         run: bandit -r src frontend scripts loadtest -ll
       # зависимости образов и обучения; инструменты разработки (dvc, линтеры) в образы не идут
       - name: pip-audit (зависимости)
+        # как у Trivy (ignore-unfixed): уязвимость без исправленной версии не блокирует сборку.
+        # CVE-2026-137940 в pillow 13.0.0 (зависимость matplotlib и streamlit), исправления пока нет
         run: |
-          pip-audit -r requirements.txt -r frontend/requirements.txt -r deployment/docker/requirements-benchmark.txt
+          pip-audit -r requirements.txt -r frontend/requirements.txt -r deployment/docker/requirements-benchmark.txt \
+            --ignore-vuln CVE-2026-137940
           # у отчётов дрифта pandas 2, вместе с остальными файлами зависимости не разрешатся
           pip-audit -r requirements-monitoring.txt
       # манифесты проверяю после kustomize: так видно ровно то, что уйдёт в кластер
